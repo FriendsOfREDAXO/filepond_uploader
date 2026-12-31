@@ -592,8 +592,10 @@ file-pond.fp5::part(entry-info) {
     padding-left: 0.75em;
 }
 
+/* Store state (FilePond's per-file upload/abort square) is replaced by the progress bar and the
+   "upload files" button of the delayed mode */
 file-pond.fp5::part(entry-store-state) {
-    grid-area: 1 / 2;
+    display: none;
 }
 
 file-pond.fp5::part(entry) {

@@ -242,13 +242,27 @@ const adaptTemplate = (template) => {
             return { ...result, states: result.states.filter((state) => !state.codes.some((code) => COMPLETE_CODES.includes(code))) };
         };
     });
-    tree.update('file-store-spring', (node) => {
-        (node.children || []).forEach((child) => {
-            if (!child || !child.if || !child.if.then || child.if.then.key !== 'file-store-complete-info') {
-                return;
-            }
-            // No "upload complete" text: it takes the room of the file name in narrow tiles
-            child.if.test = () => false;
+    // No upload status text next to the name (too wide for tiles): progress shows as ring around
+    // the abort button, errors below the entry
+    tree.remove('file-store-spring');
+    // Upload progress as a thin bar along the bottom edge of the entry (replaces the abort square)
+    tree.update('entry', (node) => {
+        node.children.push({
+            key: 'rex-store-progress',
+            tag: 'div',
+            data: ({ entry } = {}) => {
+                const status = entry && entry.extensionState && entry.extensionState.RexStore && entry.extensionState.RexStore.status;
+                const busy = !!status && (status.code === 'STORE_BUSY' || status.code === 'STORE_QUEUED');
+                const progress = busy && Number.isFinite(status.progress) ? Math.max(0.03, status.progress) : null;
+                return { busy, progress };
+            },
+            attrs: ({ busy, progress }) => ({
+                'aria-hidden': 'true',
+                style: 'grid-column:1/-1;grid-row:1/-1;align-self:end;justify-self:start;z-index:2;pointer-events:none;'
+                    + 'height:4px;border-radius:0 2px 2px 0;background:var(--default-accent-color,#3bb594);transition:width .2s ease-out,opacity .3s;'
+                    + 'width:' + (progress === null ? 100 : Math.round(progress * 100)) + '%;'
+                    + 'opacity:' + (busy ? (progress === null ? 0.35 : 1) : 0) + ';',
+            }),
         });
     });
 };
