@@ -2,11 +2,8 @@
  * Bildeditor für FilePond: Zuschneiden (frei oder mit festem Seitenverhältnis),
  * 90°-Drehung und Spiegeln.
  *
- * Zwei Wege:
- * - `createFilePondEditor()` liefert ein Editor-Objekt für filepond-plugin-image-edit
- *   (Option `imageEditEditor`). Das Ergebnis landet als `crop`-Metadatum am FilePond-Item,
- *   image-preview zeigt es an und image-transform rechnet es beim Upload ein.
- * - `edit(file)` gibt ein Promise mit dem fertig gerenderten Blob zurück (Metadaten-Dialog).
+ * `edit(file)` resolves with the rendered file (used by the metadata dialog); the editor state
+ * travels along as `fpEditorState`, so editing again starts from the previous crop.
  */
 (function () {
     'use strict';
@@ -551,38 +548,5 @@
         return edited;
     };
 
-    /**
-     * Editor-Objekt im Format, das filepond-plugin-image-edit erwartet.
-     */
-    const createFilePondEditor = (options = {}) => {
-        const editor = {
-            open(file, parameters) {
-                if (!isEditable(file)) {
-                    editor.oncancel();
-                    editor.onclose && editor.onclose();
-                    return;
-                }
-                const initial = parameters && parameters.crop && parameters.crop.fpEditor ? parameters.crop.fpEditor : null;
-                openEditor(file, { ...options, initial })
-                    .then((result) => {
-                        if (result) {
-                            editor.onconfirm({ data: { crop: result.crop } });
-                        } else {
-                            editor.oncancel();
-                        }
-                        editor.onclose && editor.onclose();
-                    })
-                    .catch(() => {
-                        editor.oncancel();
-                        editor.onclose && editor.onclose();
-                    });
-            },
-            onconfirm() {},
-            oncancel() {},
-            onclose: null
-        };
-        return editor;
-    };
-
-    window.FilePondImageEditor = { isEditable, edit, createFilePondEditor, toFilePondCrop };
+    window.FilePondImageEditor = { isEditable, edit };
 })();

@@ -259,8 +259,8 @@ const adaptTemplate = (template) => {
             attrs: ({ busy, progress }) => ({
                 'aria-hidden': 'true',
                 // Position per layout via inherited custom properties (see filepond_widget.css)
-                style: 'grid-column:1/-1;grid-row:var(--fp5-bar-row,1/-1);align-self:end;justify-self:start;z-index:2;pointer-events:none;'
-                    + 'margin-inline:var(--fp5-bar-inset,0);max-width:calc(100% - 2 * var(--fp5-bar-inset,0px));'
+                style: 'grid-column:var(--fp5-bar-col,1/-1);grid-row:var(--fp5-bar-row,1/-1);align-self:end;justify-self:start;z-index:2;pointer-events:none;'
+                    + 'margin-inline:var(--fp5-bar-start,0px) var(--fp5-bar-end,0px);max-width:calc(100% - var(--fp5-bar-start,0px) - var(--fp5-bar-end,0px));'
                     + 'height:4px;border-radius:0;background:var(--default-accent-color,#3bb594);transition:width .2s ease-out,opacity .3s;'
                     + 'width:' + (progress === null ? 100 : Math.round(progress * 100)) + '%;'
                     + 'opacity:' + (busy ? (progress === null ? 0.6 : 1) : 0) + ';',
