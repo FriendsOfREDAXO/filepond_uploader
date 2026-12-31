@@ -1,5 +1,35 @@
 # Changelog
 
+## 4.0.0-beta1 (2026-12-31)
+
+Umstieg auf **FilePond 5**, eine Neuentwicklung von FilePond als Web Component. Data-Attribute, YForm-Feld, PHP-API, API-Endpunkte, Einstellungen und gespeicherte Werte bleiben gleich. Eigenes JavaScript und CSS, das auf FilePond 4 aufsetzt, muss angepasst werden, siehe „Für Integratoren“ und den Abschnitt „Update von 3.x (4.0)“ in der README.
+
+### ✨ Neu
+- **Kacheln** in vier Spalten (bis 992 px drei, bis 576 px zwei) statt drei großer Vorschauen.
+- **Dateityp-Symbole** für PDF, Office-Dateien, Archive, Videos und andere Dateien statt leerer Flächen, in Kacheln und Liste.
+- **Upload-Fortschritt als Balken** an der Unterkante der Kachel bzw. neben dem Vorschaubild in der Liste, statt FilePonds Statusquadraten und „Upload abgeschlossen“-Text.
+- **Entfernen-Knopf** rechts, rund und dezent, statt des grauen Quadrats links vom Bild.
+- **Bestehende Dateien** zeigen Vorschaubild und Dateigröße.
+- **Sortieren** per Drag & Drop auch in Kacheln (kurz halten, dann ziehen).
+- **Fehlermeldungen** auf Deutsch mit lesbaren Typen („Zulässige Typen: Bild, PDF“) und Maximalgröße.
+- **Dark Mode** folgt der REDAXO-Einstellung hell, dunkel oder automatisch, im Feld und im Metadaten-Dialog. Im Frontend bleiben Feld und Dialog hell, auch wenn das System dunkel eingestellt ist.
+- **JavaScript-API** `window.FilePondUploader` mit `init()`, `element()` und `addFiles()`; das `<file-pond>`-Element steht als `input.filepond` bereit.
+
+### 🔄 MediaPlace
+- Der Upload-Anbieter nutzt `FilePondUploader.addFiles()`: Dialog, Chunk-Upload und Fehlermeldungen wie im Upload-Feld; nach dem Upload werden die Dateien aus dem versteckten Feld entfernt (im Medienpool bleiben sie).
+
+### 🐛 Behoben
+- **Chunk-Upload:** Dateinamen behalten Bindestriche wie beim direkten Upload.
+
+### 🔧 Sonstiges
+- FilePond 5.0.8 (MIT) statt FilePond 4.32.16 mit Plugins. Das Update entfernt die alten Dateien aus `assets/`.
+- Der Bildeditor sitzt nur noch im Metadaten-Dialog; der Adapter für das FilePond-4-Plugin `image-edit` entfällt.
+
+### ⚠️ Für Integratoren
+- `input.pondInstance` und die FilePond-4-Objekte (`FilePond`, `FilePondPlugin…`) gibt es nicht mehr. Stattdessen `input.filepond` bzw. `FilePondUploader.addFiles()`; die Events `filepond:uploaded` und `change` am Input bleiben.
+- Die CSS-Klassen `.filepond--*` entfallen. Farben weiter über `--fp-*`, einzelne Teile über `::part()`.
+- Entfallen sind die Upload- und Wiederholen-Knöpfe je Datei und der Rückgängig-Knopf nach dem Upload.
+
 ## 3.2.0 (2026-12-31)
 
 ### ✨ Neu

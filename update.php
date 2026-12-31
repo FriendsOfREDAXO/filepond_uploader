@@ -25,3 +25,6 @@ foreach ([
 
 // Zwischenspeicher der früheren Gemini-Modellliste
 rex_file::delete(rex_path::addonCache('filepond_uploader', 'gemini_models.json'));
+
+// 4.0: FilePond 5 replaces FilePond 4; remove its published files (vendor folder and plugins)
+rex_dir::delete(rex_path::addonAssets('filepond_uploader', 'filepond'));

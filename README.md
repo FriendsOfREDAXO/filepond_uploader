@@ -1,8 +1,8 @@
 # FilePond Uploader for REDAXO
 
-File uploader for the REDAXO media pool based on [FilePond](https://pqina.nl/filepond/): chunked upload for large files, metadata dialog with meta info fields, built-in image editor, AI alt texts via [AI Platform](https://github.com/FriendsOfREDAXO/ai_platform), YForm field type, frontend use and MediaPlace integration.
+File uploader for the REDAXO media pool based on [FilePond 5](https://pqina.nl/filepond/): chunked upload for large files, metadata dialog with meta info fields, built-in image editor, AI alt texts via [AI Platform](https://github.com/FriendsOfREDAXO/ai_platform), YForm field type, frontend use and MediaPlace integration.
 
-![Screenshot](https://github.com/FriendsOfREDAXO/filepond_uploader/blob/assets/screenshot.png?raw=true)
+![Screenshot](docs/titelbild.png)
 
 German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https://github.com/FriendsOfREDAXO/uppy)
 
@@ -10,6 +10,7 @@ German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https:
 
 - [Features](#features)
 - [Requirements and installation](#requirements-and-installation)
+- [Upgrading from 3.x (4.0)](#upgrading-from-3x-40)
 - [Upgrading from 2.x](#upgrading-from-2x)
 - [Settings](#settings)
 - [In the backend](#in-the-backend)
@@ -30,9 +31,10 @@ German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https:
 
 ## Features
 
-- **Chunked upload:** large files in parts (default 5 MB), with progress and cancel; leftovers of cancelled uploads are removed automatically.
+- **Layouts:** tiles (four per row), list with thumbnail, compact rows, or a single image as a circle. Documents and videos show a file type symbol, the upload progress runs as a bar along the file.
+- **Chunked upload:** large files in parts (default 5 MB), with progress; leftovers of cancelled uploads are removed automatically.
 - **Metadata dialog:** title, alt text, copyright and all other media pool meta info fields, also multilingual (MetaInfo Lang Fields). Required fields and decorative images.
-- **Image editor:** crop with free or fixed aspect ratio, rotate in 90° steps, flip – before uploading.
+- **Image editor** in the metadata dialog: crop with free or fixed aspect ratio, rotate in 90° steps, flip – before uploading.
 - **Image optimization:** resize in the browser or on the server (ImageMagick or GD), EXIF orientation, colour profiles are kept.
 - **AI alt texts** via an image understanding profile of the AI Platform addon, single and multilingual.
 - **Alt text checker** in the media pool: find missing alt texts, edit them inline, generate them with AI.
@@ -47,6 +49,20 @@ German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https:
 - Optional: `ai_platform` (AI alt texts), `mediaplace`, `ycom`, `metainfo_lang_fields`
 
 Install via the REDAXO installer. Installation creates the meta info fields `med_alt` (alternative text) and `med_copyright` if they are missing, and generates an API token.
+
+## Upgrading from 3.x (4.0)
+
+4.0 is based on FilePond 5, a new development of FilePond as a web component (`<file-pond>`). For editors little changes; the data attributes, the YForm field, the PHP API, the API endpoints and all settings stay the same, and stored values are unchanged (comma-separated file names in the hidden input).
+
+Check your own code for the following:
+
+- **JavaScript:** `input.pondInstance` and the FilePond 4 objects (`FilePond`, plugins such as `FilePondPluginImagePreview`) no longer exist. The field's `<file-pond>` element is available as `input.filepond`; for uploads from your own code use `window.FilePondUploader.addFiles()`. The events `filepond:uploaded` and `change` on the input remain (see [JavaScript](#javascript)).
+- **CSS:** FilePond 5 renders in a shadow DOM, the `.filepond--*` classes are gone. Colours keep coming from the `--fp-*` variables; individual parts can be styled with `::part()` (see [Styling](#styling)).
+- **Image editor:** only in the metadata dialog ("Edit image"), no longer directly on the file item. With the dialog skipped (`data-filepond-skip-meta`) there is no editor.
+- **Removed:** the per-file upload and retry buttons and the undo button after an upload. Delayed uploads start with the "Upload files" button or when the form is submitted, as before.
+- **Upload progress** is shown as a bar instead of FilePond's status squares.
+
+The update removes the FilePond 4 files from `assets/`.
 
 ## Upgrading from 2.x
 
@@ -206,8 +222,7 @@ Upload requests go to the current page URL, where REDAXO handles `rex-api-call`.
 
 For JPEG, PNG and WebP: crop (free, original, 1:1, 4:3, 3:2, 16:9 and portrait formats), rotate by 90°, flip horizontally and vertically, reset. Works with mouse, touch and keyboard (arrow keys move, Shift + arrow keys resize, Enter applies, Escape cancels).
 
-- In the **metadata dialog** via "Edit image" below the preview – in all upload modes.
-- With **delayed upload** also directly on the file item (via `filepond-plugin-image-edit`); preview and upload apply the crop.
+It is available in the **metadata dialog** via "Edit image" below the preview, in all upload modes. The upload contains the edited image. If the dialog is skipped (`data-filepond-skip-meta`), there is no editor.
 
 Disable it under Settings → Images → Image editor, or per widget with `data-filepond-image-editor="false"`.
 
@@ -325,15 +340,26 @@ Extension point `MEDIA_IS_IN_USE`: files used in a FilePond YForm field count as
 ## JavaScript
 
 ```js
-// After every successful upload, on the input element
-document.querySelector('#my-field').addEventListener('filepond:uploaded', (event) => {
+const input = document.querySelector('#my-field');
+
+// After every successful upload
+input.addEventListener('filepond:uploaded', (event) => {
     console.log(event.detail.filename);
 });
 
-// FilePond instance of a field
-const pond = document.querySelector('#my-field').pondInstance;
-pond.on('processfile', (error, file) => { /* … */ });
+// Whenever the list of files changes (upload, removal, sorting); input.value holds the file names
+input.addEventListener('change', () => console.log(input.value));
+
+// The field's <file-pond> element (FilePond 5)
+const pond = input.filepond; // or FilePondUploader.element(input)
+console.log(pond.currentEntries);
+
+// Upload files from your own code (e.g. paste or a custom button)
+const { filenames, errors } = await FilePondUploader.addFiles(input, fileList);
+// with { clear: true } the files are removed from the field afterwards (they stay in the media pool)
 ```
+
+After each upload `media:changed` is dispatched on `document` (`event.detail.filename`), which MediaPlace uses to refresh open views.
 
 Widgets are initialized when the page loads, in the backend additionally on `rex:ready`. For widgets added later: `document.dispatchEvent(new Event('filepond:init'))`.
 
@@ -341,7 +367,7 @@ Widgets are initialized when the page loads, in the backend additionally on `rex
 
 Four layouts are available – default in the settings (Upload → Layout), per YForm field (option "Layout") or via `data-filepond-layout`:
 
-- **Tiles** (`grid`, default): previews in three columns.
+- **Tiles** (`grid`, default): previews in four columns (three up to 992 px width, two up to 576 px). Documents and videos show a symbol with the file type.
 - **List** (`list`): one file per row, images with a small thumbnail on the left, suits documents.
 - **Compact** (`compact`): low drop area, rows without preview.
 - **Circle** (`circle`): a single image as a circle, e.g. a profile picture. Only applies to at most one file, otherwise tiles are shown.
@@ -349,7 +375,9 @@ Four layouts are available – default in the settings (Upload → Layout), per 
 ![Layouts](docs/darstellungen.png)
 
 
-Colours use CSS variables in `assets/filepond_widget.css` (`--fp-primary`, `--fp-border`, `--fp-background`, …) and follow the backend's dark mode. Override them in your project CSS:
+Files can be sorted by drag and drop (hold briefly, then drag); the order is stored.
+
+Colours use CSS variables in `assets/filepond_widget.css` (`--fp-primary`, `--fp-border`, `--fp-background`, `--fp-text`, …). In the backend they follow the REDAXO theme (light, dark or automatic); in the frontend the widget stays light unless you set the variables yourself. Override them in your project CSS:
 
 ```css
 :root {
@@ -358,6 +386,15 @@ Colours use CSS variables in `assets/filepond_widget.css` (`--fp-primary`, `--fp
 }
 .filepond-upload-btn { border-radius: 0; }
 ```
+
+Parts inside FilePond can be styled with `::part()`, e.g. `entry`, `entry-media`, `entry-info`, `entry-button` or `frame-element`:
+
+```css
+file-pond.fp5::part(frame-element) { border-style: solid; }
+file-pond.fp5::part(entry-media) { aspect-ratio: 1; }
+```
+
+The field carries the classes `fp5` and `fp5-layout-<layout>`, so rules can target a single layout.
 
 ## Maintenance
 
@@ -368,6 +405,6 @@ Leftovers of cancelled uploads (chunks, metadata) are deleted automatically afte
 - **Friends Of REDAXO** – [github.com/FriendsOfREDAXO](https://github.com/FriendsOfREDAXO)
 - **KLXM Crossmedia GmbH** – [klxm.de](https://klxm.de)
 - **Thomas Skerbis** – [github.com/skerbis](https://github.com/skerbis)
-- FilePond by [PQINA](https://pqina.nl/filepond/), MIT licence
+- FilePond 5 by [PQINA](https://pqina.nl/filepond/), MIT licence
 
 Licence: MIT. Please report bugs and requests as an [issue](https://github.com/FriendsOfREDAXO/filepond_uploader/issues).
