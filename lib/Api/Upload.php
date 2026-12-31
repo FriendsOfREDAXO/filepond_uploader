@@ -180,8 +180,8 @@ class Upload extends rex_api_function
         // Speichere den originalen Dateinamen für später
         $originalFileName = $fileName;
 
-        // Eigene Normalisierung, die die Dateiendung behält
-        $fileName = $this->normalizeFilename($fileName);
+        // Same as direct uploads: rex_media_service::addMedia() sanitizes the name later
+        $fileName = self::withoutInnerDots($fileName);
         $this->log('info', "Preparing upload for $fileName with ID $fileId");
 
         // Verzeichnis für Metadaten sicherstellen
@@ -212,9 +212,6 @@ class Upload extends rex_api_function
         ];
     }
 
-    /**
-     * Normalisiert einen Dateinamen, während die Dateiendung beibehalten wird.
-     */
     /** Ersetzt Punkte im Basisnamen durch Unterstriche, die Endung bleibt. */
     protected static function withoutInnerDots(string $filename): string
     {
@@ -222,23 +219,6 @@ class Upload extends rex_api_function
         $basename = str_replace('.', '_', pathinfo($filename, PATHINFO_FILENAME));
 
         return '' !== $extension ? $basename . '.' . $extension : $basename;
-    }
-
-    protected function normalizeFilename(string $filename): string
-    {
-        // Dateiendung extrahieren
-        $extension = pathinfo($filename, PATHINFO_EXTENSION);
-        $basename = pathinfo($filename, PATHINFO_FILENAME);
-
-        // Basename normalisieren mit rex_string::normalize
-        $normalizedBasename = rex_string::normalize($basename);
-
-        // Wenn eine Endung vorhanden ist, wieder anhängen
-        if ('' !== $extension) {
-            return $normalizedBasename . '.' . $extension;
-        }
-
-        return $normalizedBasename;
     }
 
     /**

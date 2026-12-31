@@ -15,21 +15,14 @@
     --modal-backdrop: rgba(40, 53, 66, .95);
 }
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --modal-color-bg: #32373c;
-        --modal-color-text: #f5f5f5;
-        --modal-color-border: #404448;
-        --modal-color-header: #202528;
-        --modal-color-footer: #282c30;
-        --modal-color-input: #32373c;
-        --modal-color-input-border: #404448;
-        --modal-backdrop: rgba(0, 0, 0, 0.9);
-    }
+/* Dark mode: REDAXO theme "dark", or "auto" with a dark system setting (backend only, so light
+   websites and an explicit "light" theme stay light). Both use the same colours. */
+body.rex-has-theme .simple-modal {
+    color-scheme: light;
 }
 
-/* Dark Mode via REDAXO Theme Class */
 body.rex-theme-dark .simple-modal {
+    color-scheme: dark;
     --modal-color-bg: #202528;
     --modal-color-text: #dfe3e6;
     --modal-color-border: #333b41;
@@ -41,11 +34,27 @@ body.rex-theme-dark .simple-modal {
     --modal-backdrop: rgba(0, 0, 0, 0.85);
 }
 
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) .simple-modal {
+        color-scheme: dark;
+        --modal-color-bg: #202528;
+        --modal-color-text: #dfe3e6;
+        --modal-color-border: #333b41;
+        --modal-color-header: #15191c;
+        --modal-color-header-text: #fff;
+        --modal-color-footer: #202528;
+        --modal-color-input: #15191c;
+        --modal-color-input-border: #333b41;
+        --modal-backdrop: rgba(0, 0, 0, 0.85);
+    }
+}
+
 /* Dark Mode via MediaPlace's eigenen Umschalter (#mp-overlay.mp-dark-mode) --
    unabhaengig von body.rex-theme-dark oben: SimpleModal haengt sich an
    document.body (ausserhalb von #mp-overlay), ein Ahnen-Selektor wuerde hier
    nicht greifen. Eigene Klasse statt Verschachtelung, siehe SimpleModal.show(). */
 .simple-modal.simple-modal-mp-dark {
+    color-scheme: dark;
     --modal-color-bg: #202528;
     --modal-color-text: #dfe3e6;
     --modal-color-border: #333b41;

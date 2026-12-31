@@ -1,20 +1,13 @@
 {
     "name": "redaxo-filepond-uploader",
-    "version": "3.2.0",
+    "version": "4.0.0",
     "description": "FilePond integration for REDAXO",
     "private": true,
     "scripts": {
-        "build": "cp node_modules/filepond/dist/* assets/filepond/ && cp node_modules/filepond-plugin-*/dist/* assets/filepond/plugins/"
+        "build": "rm -rf assets/filepond5 && mkdir -p assets/filepond5/locales assets/filepond5/workers && cp node_modules/filepond/cdn/main.js node_modules/filepond/LICENSE.md assets/filepond5/ && cp node_modules/filepond/cdn/locales/de-de.js node_modules/filepond/cdn/locales/en-gb.js assets/filepond5/locales/ && cp node_modules/filepond/cdn/workers/*Worker.js assets/filepond5/workers/"
     },
     "dependencies": {
-        "filepond": "~4.32.16",
-        "filepond-plugin-file-validate-size": "^2.2.8",
-        "filepond-plugin-file-validate-type": "^1.2.9",
-        "filepond-plugin-image-edit": "^1.6.3",
-        "filepond-plugin-image-exif-orientation": "^1.0.11",
-        "filepond-plugin-image-preview": "^4.6.12",
-        "filepond-plugin-image-resize": "^2.0.10",
-        "filepond-plugin-image-transform": "^3.8.8"
+        "filepond": "~5.0.8"
     },
     "author": "Friends Of REDAXO, KLXM Crossmedia GmbH (klxm.de), Thomas Skerbis",
     "license": "MIT"

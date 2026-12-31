@@ -58,7 +58,7 @@ body.rex-theme-dark {
 
 /* Prefer dark theme support (Theme "auto" or no explicit theme) */
 @media (prefers-color-scheme: dark) {
-    body:not(.rex-theme-light):not(.rex-theme-dark) {
+    body.rex-has-theme:not(.rex-theme-light):not(.rex-theme-dark) {
         --fp-primary: #3bb594;
         --fp-primary-hover: #4dcaa8;
         --fp-danger: #c74343;
@@ -84,79 +84,6 @@ body.rex-theme-dark {
         --fp-result-bg: rgba(44, 49, 54, 0.6);
         --fp-preview-image-border: #404448;
     }
-}
-
-/* FilePond Container */
-.filepond--root {
-    margin-bottom: 1rem;
-    font-size:  var(--fp-text-size);
-}
-
-/* Panel */
-.filepond--panel-root {
-    border: 1px solid var(--fp-border);
-    background-color: var(--fp-background);
-}
-
-/* Drop Label */
-.filepond--drop-label {
-    color: var(--fp-text);
-}
-
-.filepond--drop-label label {
-    color: var(--fp-text);
-    font-size:  var(--fp-text-size);
-}
-
-/* File Info */
-.filepond--file-info {
-    color: var(--fp-text-light);
-    font-size:  var(--fp-text-size);
-}
-
-/* File Status */
-.filepond--file-status {
-    color: var(--fp-text-light);
-}
-
-/* Grid Layout */
-.filepond--list {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    gap: 0.5rem;
-}
-
-/* Item Container */
-.filepond--item {
-    width: calc(33.33% - 0.5rem);
-    margin: 0;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
-/* Chunk Upload Status */
-.filepond--chunk-status {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    text-align: center;
-    background: rgba(0, 0, 0, 0.5);
-    color: white;
-    font-size: 12px;
-    padding: 2px 5px;
-    z-index: 1;
-}
-
-/* Chunk Indicator */
-.filepond--chunk-indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 3px;
-    background: var(--fp-chunk-indicator);
-    z-index: 2;
-    transition: width 0.3s ease;
 }
 
 #filepond-mediapool-replace {
@@ -312,21 +239,6 @@ body.rex-theme-dark #filepond-mediapool-replace {
     word-break: break-word;
 }
 
-/* Progress Bar */
-.filepond--progress-indicator {
-    background: var(--fp-primary);
-}
-
-/* Delete Button */
-.filepond--file-action-button {
-    background-color: rgba(0, 0, 0, 0.5);
-    color: white;
-}
-
-.filepond--file-action-button:hover {
-    background-color: rgba(0, 0, 0, 0.75);
-}
-
 /* Token Input Group */
 .fp-token-input-group {
     margin: 10px 0;
@@ -443,9 +355,6 @@ body.rex-theme-dark #filepond-mediapool-replace {
 
 /* Responsive Design */
 @media (max-width: 768px) {
-    .filepond--item {
-        width: calc(50% - 0.5rem);
-    }
     .modal-dialog {
         margin: 0.5rem;
     }
@@ -455,9 +364,6 @@ body.rex-theme-dark #filepond-mediapool-replace {
 }
 
 @media (max-width: 480px) {
-    .filepond--item {
-        width: 100%;
-    }
     .modal-body .row {
         flex-direction: column;
     }
@@ -649,47 +555,217 @@ html.fp-image-editor-open {
     border-radius: 4px;
 }
 
-/* Darstellung (data-filepond-layout): Kacheln sind Standard, Liste/kompakt/rund zeigen eine Datei je Zeile */
-.filepond--root.fp-layout-list .filepond--list,
-.filepond--root.fp-layout-compact .filepond--list,
-.filepond--root.fp-layout-circle .filepond--list {
-    display: block !important;
+/* ------------------------------------------------------------------------------------------------
+ * FilePond 5 (<file-pond class="fp5 fp5-layout-…">): styled from outside via custom properties and
+ * ::part(). Layouts: grid (preview cards, default), list (thumbnail left), compact (rows without
+ * previews), circle (single image as circle, only with max. 1 file).
+ * --------------------------------------------------------------------------------------------- */
+file-pond.fp5 {
+    display: block;
+    margin-bottom: 1em;
+    font-size: var(--fp-text-size);
+    color: var(--fp-text);
+    /* FilePond derives its colours from CanvasText/Canvas, i.e. from color-scheme only. Taking them
+       from the --fp-* variables makes it follow REDAXO's theme setting (light, dark, auto). */
+    --default-color: var(--fp-text);
+    --default-background-color: color-mix(in srgb, var(--fp-text) 8%, var(--fp-background));
+    --default-accent-color: var(--fp-primary);
+    --default-border-radius: 0.5em;
 }
 
-.filepond--root.fp-layout-list .filepond--item,
-.filepond--root.fp-layout-compact .filepond--item,
-.filepond--root.fp-layout-circle .filepond--item {
-    width: 100%;
+/* Native parts (scrollbars, focus rings) follow the backend theme as well */
+body.rex-has-theme file-pond.fp5 {
+    color-scheme: light;
 }
 
-.filepond--root.fp-layout-compact .filepond--drop-label {
-    min-height: 2.75em;
+body.rex-theme-dark file-pond.fp5 {
+    color-scheme: dark;
 }
 
-.filepond--root.fp-layout-compact .filepond--drop-label label {
-    padding: 0.35em 0.5em;
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) file-pond.fp5 {
+        color-scheme: dark;
+    }
 }
 
-.filepond--root.fp-layout-circle {
-    width: 170px;
-    max-width: 100%;
+/* entry variables are reset on the list element itself, so they are set there */
+file-pond.fp5::part(entry-list-element) {
+    --entry-background-color: var(--fp-file-icon-bg);
+    --entry-border: 1px solid var(--fp-preview-border);
 }
 
-/* Liste: kleines Vorschaubild links, Dateiname daneben (statt Bildstreifen über die ganze Breite) */
-.filepond--root.fp-layout-list .filepond--image-preview-wrapper {
-    right: auto;
-    width: 64px;
-    border-radius: 0.5em 0 0 0.5em;
+file-pond.fp5::part(frame-element) {
+    border: 1px dashed var(--fp-border);
+    border-radius: 0.5em;
+    background-color: var(--fp-background);
 }
 
-.filepond--root.fp-layout-list .filepond--image-preview {
-    background: transparent;
+/* Remove button: right-aligned, round and subtle instead of a grey square on the left */
+file-pond.fp5::part(entry-load-state) {
+    grid-area: 1 / 3;
+    justify-self: end;
+    /* Stays clickable above the error message of rejected files */
+    position: relative;
+    z-index: 3;
 }
 
-.filepond--root.fp-layout-list .filepond--image-preview-overlay {
+/* Error message of rejected files leaves room for the remove button */
+file-pond.fp5::part(entry-status) {
+    padding-inline-end: 2.5em;
+}
+
+file-pond.fp5::part(entry-info) {
+    grid-area: 1 / 1;
+    padding-left: 0.75em;
+}
+
+/* Store state (FilePond's per-file upload/abort square) is replaced by the progress bar and the
+   "upload files" button of the delayed mode */
+file-pond.fp5::part(entry-store-state) {
     display: none;
 }
 
-.filepond--root.fp-layout-list .filepond--item:has(.filepond--image-preview-wrapper) .filepond--file-info {
-    margin-left: 4.5em;
+file-pond.fp5::part(entry) {
+    grid-template-columns: minmax(0, 1fr) min-content min-content;
+    align-items: center;
+}
+
+file-pond.fp5::part(entry-button-pile) {
+    background: transparent;
+    border-radius: 50%;
+    transition: background-color 0.15s;
+}
+
+file-pond.fp5::part(entry-button-pile):hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+file-pond.fp5::part(entry-button) {
+    opacity: 0.65;
+    transition: opacity 0.15s;
+}
+
+file-pond.fp5::part(entry-button):hover,
+file-pond.fp5::part(entry-button):focus-visible {
+    opacity: 1;
+}
+
+/* Upload progress bar (rendered by the widget): along the lower image edge in tiles, inset from
+   the rounded corners in rows */
+file-pond.fp5 {
+    --fp5-bar-start: 0.5em;
+    --fp5-bar-end: 0.5em;
+}
+
+file-pond.fp5-layout-grid,
+file-pond.fp5-layout-circle {
+    --fp5-bar-row: 1;
+    --fp5-bar-start: 0px;
+    --fp5-bar-end: 0px;
+}
+
+/* list: below name and size, next to the thumbnail */
+file-pond.fp5-layout-list {
+    --fp5-bar-col: 2 / -1;
+    --fp5-bar-start: 0.75em;
+}
+
+/* grid: tiles side by side, preview on top, name and remove button below */
+file-pond.fp5::part(entry-media) {
+    grid-area: 1 / 1 / 2 / 4;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+file-pond.fp5-layout-grid::part(entry-list) {
+    flex-flow: row wrap;
+    gap: 0.5em;
+}
+
+file-pond.fp5-layout-grid::part(entry-list-item) {
+    flex: 0 0 calc((100% - 1.5em) / 4);
+    min-width: 0;
+}
+
+@media (max-width: 992px) {
+    file-pond.fp5-layout-grid::part(entry-list-item) {
+        flex-basis: calc((100% - 1em) / 3);
+    }
+}
+
+@media (max-width: 576px) {
+    file-pond.fp5-layout-grid::part(entry-list-item) {
+        flex-basis: calc((100% - 0.5em) / 2);
+    }
+}
+
+file-pond.fp5-layout-grid::part(entry-info),
+file-pond.fp5-layout-circle::part(entry-info) {
+    grid-area: 2 / 1;
+}
+
+file-pond.fp5-layout-grid::part(entry-store-state),
+file-pond.fp5-layout-circle::part(entry-store-state) {
+    grid-area: 2 / 2;
+}
+
+file-pond.fp5-layout-grid::part(entry-load-state),
+file-pond.fp5-layout-circle::part(entry-load-state) {
+    grid-area: 2 / 3;
+}
+
+/* list: thumbnail left, remove button right */
+file-pond.fp5-layout-list::part(entry) {
+    grid-template-columns: 3.5em minmax(0, 1fr) min-content min-content;
+}
+
+file-pond.fp5-layout-list::part(entry-media) {
+    grid-area: 1 / 1;
+    width: 3.5em;
+    height: 3.5em;
+    margin: 0.25em 0 0.25em 0.25em;
+    border-radius: 0.35em;
+}
+
+file-pond.fp5-layout-list::part(entry-info) {
+    grid-area: 1 / 2;
+}
+
+file-pond.fp5-layout-list::part(entry-store-state) {
+    grid-area: 1 / 3;
+}
+
+file-pond.fp5-layout-list::part(entry-load-state) {
+    grid-area: 1 / 4;
+}
+
+/* compact: rows only */
+file-pond.fp5-layout-compact::part(entry-media) {
+    display: none;
+}
+
+file-pond.fp5-layout-compact::part(source-description-element) {
+    padding-block: 0.25em;
+}
+
+/* circle: one round image */
+file-pond.fp5-layout-circle {
+    width: 15em;
+    max-width: 100%;
+}
+
+file-pond.fp5-layout-circle::part(entry-list-element) {
+    --entry-background-color: transparent;
+    --entry-border: none;
+}
+
+file-pond.fp5-layout-circle::part(entry-media) {
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+}
+
+.filepond-upload-button-container {
+    margin: -0.5rem 0 1rem;
 }
