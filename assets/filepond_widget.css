@@ -623,6 +623,18 @@ file-pond.fp5::part(entry-button):focus-visible {
     opacity: 1;
 }
 
+/* Upload progress bar (rendered by the widget): along the lower image edge in tiles, inset from
+   the rounded corners in rows */
+file-pond.fp5 {
+    --fp5-bar-inset: 0.5em;
+}
+
+file-pond.fp5-layout-grid,
+file-pond.fp5-layout-circle {
+    --fp5-bar-row: 1;
+    --fp5-bar-inset: 0px;
+}
+
 /* grid: tiles side by side, preview on top, name and remove button below */
 file-pond.fp5::part(entry-media) {
     grid-area: 1 / 1 / 2 / 4;
