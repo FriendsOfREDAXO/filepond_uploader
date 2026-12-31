@@ -259,7 +259,7 @@ const adaptTemplate = (template) => {
             attrs: ({ busy, progress }) => ({
                 'aria-hidden': 'true',
                 style: 'grid-column:1/-1;grid-row:1/-1;align-self:end;justify-self:start;z-index:2;pointer-events:none;'
-                    + 'height:4px;border-radius:0 2px 2px 0;background:var(--default-accent-color,#3bb594);transition:width .2s ease-out,opacity .3s;'
+                    + 'height:4px;border-radius:0;background:var(--default-accent-color,#3bb594);transition:width .2s ease-out,opacity .3s;'
                     + 'width:' + (progress === null ? 100 : Math.round(progress * 100)) + '%;'
                     + 'opacity:' + (busy ? (progress === null ? 0.35 : 1) : 0) + ';',
             }),
