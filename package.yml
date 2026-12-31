@@ -1,5 +1,5 @@
 package: filepond_uploader
-version: '4.0.0-beta1'
+version: '4.0.0-beta2'
 author: 'Friends Of REDAXO, KLXM Crossmedia GmbH (klxm.de), Thomas Skerbis'
 supportpage: https://github.com/FriendsOfREDAXO/filepond_uploader
 requires:

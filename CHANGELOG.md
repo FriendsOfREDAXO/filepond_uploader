@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.0-beta2 (2026-12-31)
+
+### 📖 Doku
+- Titelbild und Bild der Darstellungen erscheinen jetzt auch auf der Hilfeseite im Backend und im Installer (vorher relative Bildpfade).
+
 ## 4.0.0-beta1 (2026-12-31)
 
 Umstieg auf **FilePond 5**, eine Neuentwicklung von FilePond als Web Component. Data-Attribute, YForm-Feld, PHP-API, API-Endpunkte, Einstellungen und gespeicherte Werte bleiben gleich. Eigenes JavaScript und CSS, das auf FilePond 4 aufsetzt, muss angepasst werden, siehe „Für Integratoren“ und den Abschnitt „Update von 3.x (4.0)“ in der README.
