@@ -19,7 +19,6 @@ import {
     ImageBitmapTransform,
     createFilePondEntryList,
     appendEntryImageView,
-    appendEntryVideoView,
     withNodeTree,
 } from './filepond5/main.js';
 import { locale as localeDe } from './filepond5/locales/de-de.js';
@@ -262,7 +261,6 @@ const define = () => {
     defined = true;
     const template = createFilePondEntryList();
     appendEntryImageView(template, { enableEdit: false, enableReset: false, objectFit: 'cover' });
-    appendEntryVideoView(template, { enableEdit: false, enableReset: false, objectFit: 'cover' });
     adaptTemplate(template);
     defineFilePond({
         locale: isGerman(document.documentElement.lang) ? localeDe : localeEn,
@@ -315,14 +313,13 @@ const fileIcon = (name) => {
     return iconCache.get(ext);
 };
 
-/** Entries without image or video preview (documents, existing videos) get the file symbol as poster. */
+/** Entries without image preview (documents, videos …) get the file symbol as poster. */
 const iconPending = new Set();
 const addFileIcons = (element) => {
     element.currentEntries.forEach((entry) => {
         const view = entry.extensionState && entry.extensionState.EntryListView;
         const type = String(entry.type || '');
-        const previewable = type.startsWith('image/') || (type.startsWith('video/') && entry.file instanceof Blob);
-        if (previewable || (view && view.poster) || !entry.name || iconPending.has(entry.id)) {
+        if (type.startsWith('image/') || (view && view.poster) || !entry.name || iconPending.has(entry.id)) {
             return;
         }
         iconPending.add(entry.id);
