@@ -342,7 +342,7 @@ Widgets are initialized when the page loads, in the backend additionally on `rex
 Four layouts are available – default in the settings (Upload → Layout), per YForm field (option "Layout") or via `data-filepond-layout`:
 
 - **Tiles** (`grid`, default): previews in three columns.
-- **List** (`list`): one file per row with a small preview, suits documents.
+- **List** (`list`): one file per row, images with a small thumbnail on the left, suits documents.
 - **Compact** (`compact`): low drop area, rows without preview.
 - **Circle** (`circle`): a single image as a circle, e.g. a profile picture. Only applies to at most one file, otherwise tiles are shown.
 

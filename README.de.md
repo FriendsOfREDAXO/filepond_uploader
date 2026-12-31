@@ -342,7 +342,7 @@ Widgets werden beim Laden der Seite initialisiert, im Backend zusätzlich bei `r
 Vier Darstellungen stehen zur Wahl – Standard in den Einstellungen (Upload → Darstellung), je YForm-Feld (Option „Darstellung“) oder per `data-filepond-layout`:
 
 - **Kacheln** (`grid`, Standard): Vorschaubilder in drei Spalten.
-- **Liste** (`list`): eine Datei je Zeile mit kleiner Vorschau, passt für Dokumente.
+- **Liste** (`list`): eine Datei je Zeile, Bilder mit kleinem Vorschaubild links, passt für Dokumente.
 - **Kompakt** (`compact`): niedrige Ablagefläche, Zeilen ohne Vorschaubild.
 - **Rund** (`circle`): ein einzelnes Bild als Kreis, z. B. für ein Profilbild. Gilt nur bei höchstens einer Datei, sonst werden Kacheln gezeigt.
 

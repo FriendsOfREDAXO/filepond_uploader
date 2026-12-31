@@ -674,3 +674,22 @@ html.fp-image-editor-open {
     width: 170px;
     max-width: 100%;
 }
+
+/* Liste: kleines Vorschaubild links, Dateiname daneben (statt Bildstreifen über die ganze Breite) */
+.filepond--root.fp-layout-list .filepond--image-preview-wrapper {
+    right: auto;
+    width: 64px;
+    border-radius: 0.5em 0 0 0.5em;
+}
+
+.filepond--root.fp-layout-list .filepond--image-preview {
+    background: transparent;
+}
+
+.filepond--root.fp-layout-list .filepond--image-preview-overlay {
+    display: none;
+}
+
+.filepond--root.fp-layout-list .filepond--item:has(.filepond--image-preview-wrapper) .filepond--file-info {
+    margin-left: 4.5em;
+}
