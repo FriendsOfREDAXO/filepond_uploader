@@ -22,6 +22,35 @@
         // Translations
         const translations = {
             de_de: {
+                // FilePond-eigene Texte (aus filepond/locale/de-de.js)
+                filepondLabels: {
+                    labelFileWaitingForSize: 'Dateigröße berechnen',
+                    labelFileSizeNotAvailable: 'Dateigröße nicht verfügbar',
+                    labelFileLoading: 'Laden',
+                    labelFileLoadError: 'Fehler beim Laden',
+                    labelFileProcessing: 'Upload läuft',
+                    labelFileProcessingComplete: 'Upload abgeschlossen',
+                    labelFileProcessingAborted: 'Upload abgebrochen',
+                    labelFileProcessingError: 'Fehler beim Upload',
+                    labelFileProcessingRevertError: 'Fehler beim Wiederherstellen',
+                    labelFileRemoveError: 'Fehler beim Löschen',
+                    labelTapToCancel: 'abbrechen',
+                    labelTapToRetry: 'erneut versuchen',
+                    labelTapToUndo: 'rückgängig',
+                    labelButtonRemoveItem: 'Entfernen',
+                    labelButtonAbortItemLoad: 'Verwerfen',
+                    labelButtonRetryItemLoad: 'Erneut versuchen',
+                    labelButtonAbortItemProcessing: 'Abbrechen',
+                    labelButtonUndoItemProcessing: 'Rückgängig',
+                    labelButtonRetryItemProcessing: 'Erneut versuchen',
+                    labelButtonProcessItem: 'Upload',
+                    labelMaxFileSizeExceeded: 'Datei ist zu groß',
+                    labelMaxFileSize: 'Maximale Dateigröße: {filesize}',
+                    labelMaxTotalFileSizeExceeded: 'Maximale gesamte Dateigröße überschritten',
+                    labelMaxTotalFileSize: 'Maximale gesamte Dateigröße: {filesize}',
+                    labelFileTypeNotAllowed: 'Dateityp ungültig',
+                    fileValidateTypeLabelExpectedTypes: 'Erwartet {allButLastType} oder {lastType}'
+                },
                 labelIdle: 'Dateien hierher ziehen oder <span class="filepond--label-action">durchsuchen</span>',
                 metaTitle: 'Metadaten für',
                 titleLabel: 'Titel:',
@@ -269,7 +298,8 @@
 
            // console.log('FilePond input element found:', input);
             const lang = input.dataset.filepondLang || document.documentElement.lang || 'de_de';
-            const t = translations[lang] || translations['de_de'];
+            // Auch kurze Sprachcodes aus <html lang> (z. B. "en", "de-CH") zuordnen
+            const t = translations[lang] || (String(lang).toLowerCase().startsWith('de') ? translations.de_de : translations.en_gb);
             const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const replaceFileId = input.dataset.filepondReplaceFileId || '';
             const isReplaceMode = /^\d+$/.test(replaceFileId) && parseInt(replaceFileId, 10) > 0;
@@ -282,6 +312,32 @@
 
             const initialValue = input.value.trim();
             const skipMeta = input.dataset.filepondSkipMeta === 'true';
+            // Darstellung: grid (Kacheln), list, compact, circle (nur bei höchstens einer Datei)
+            const maxFilesAttr = parseInt(input.dataset.filepondMaxfiles, 10) || 0;
+            let layout = ['grid', 'list', 'compact', 'circle'].includes(input.dataset.filepondLayout)
+                ? input.dataset.filepondLayout
+                : 'grid';
+            if (layout === 'circle' && maxFilesAttr !== 1) {
+                layout = 'grid';
+            }
+            const layoutOptions = {
+                grid: {},
+                list: {
+                    imagePreviewHeight: 64
+                },
+                compact: {
+                    allowImagePreview: false
+                },
+                circle: {
+                    stylePanelLayout: 'compact circle',
+                    imagePreviewHeight: 170,
+                    imageCropAspectRatio: '1:1',
+                    styleLoadIndicatorPosition: 'center bottom',
+                    styleProgressIndicatorPosition: 'right bottom',
+                    styleButtonRemoveItemPosition: 'left bottom',
+                    styleButtonProcessItemPosition: 'right bottom'
+                }
+            }[layout];
             const imageEditor = window.FilePondImageEditor && input.dataset.filepondImageEditor !== 'false'
                 ? window.FilePondImageEditor
                 : null;
@@ -1635,7 +1691,6 @@
                 allowProcess: false,      // Deaktiviere automatisches Verarbeiten
                 allowRevert: true,        // Erlaube Rückgängigmachen
                 allowImagePreview: true,  // Erlaube Bildvorschau
-                imagePreviewHeight: 100,  // Höhe der Vorschaubilder
                 
                 server: {
                     url: basePath,
@@ -1874,8 +1929,15 @@
                 // Bildeditor am Dateieintrag (vor dem Upload, d. h. bei verzögertem Upload)
                 allowImageEdit: !!imageEditor && input.dataset.filepondDelayedUpload === 'true',
                 imageEditInstantEdit: false,
-                imageEditEditor: imageEditor ? imageEditor.createFilePondEditor({ lang }) : null
+                imageEditEditor: imageEditor ? imageEditor.createFilePondEditor({ lang }) : null,
+
+                // Übersetzte FilePond-Texte (nur Deutsch, Englisch ist eingebaut)
+                ...(t.filepondLabels || {}),
+
+                // Darstellung überschreibt die Standardwerte oben
+                ...layoutOptions
             });
+            pond.element.classList.add('fp-layout-' + layout);
             
             // Speichere Referenz auf pond-Instanz im input-Element
             input.pondInstance = pond;

@@ -38,7 +38,7 @@ German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https:
 - **Alt text checker** in the media pool: find missing alt texts, edit them inline, generate them with AI.
 - **YForm field type** `filepond`, including automatic deletion of files that are no longer used, and the `filepond2email` action.
 - **Media pool:** own upload page, optionally replacing the media pool upload page, replace files on the detail page, upload provider for MediaPlace.
-- **Frontend:** for YCom users or guests (API token in the session), with signed target category and field limits.
+- **Frontend:** for YCom users or guests (enabled session), with signed target category and field limits.
 
 ## Requirements and installation
 
@@ -151,7 +151,7 @@ foreach (array_filter(explode(',', 'REX_VALUE[1]')) as $filename) {
 
 ## In the frontend
 
-Frontend uploads are allowed for logged-in YCom users or – for guests – when the API token is stored in the session. The token is never written to the HTML.
+Frontend uploads are allowed for logged-in YCom users or – for guests – when the session is enabled for it (`filepond_guest`). At most 60 uploads per IP address and hour are possible (Settings → System).
 
 ```php
 <?php
@@ -159,7 +159,7 @@ use FriendsOfRedaxo\FilePondUploader\Config;
 use FriendsOfRedaxo\FilePondUploader\Helper;
 
 rex_login::startSession();
-rex_set_session('filepond_token', Config::string('api_token')); // only needed for guests
+rex_set_session('filepond_guest', true); // only needed for guests
 
 $categoryId = 3;
 $types = 'image/*,application/pdf';
@@ -188,7 +188,7 @@ The signature is valid for about 24 hours and only in the session the page was r
 
 Custom upload scripts (instead of `filepond_widget.js`) send `policy_expires` and `policy_context` from the attributes `data-filepond-policy-expires` and `data-filepond-policy-context` in addition to `category_sig`, `policy_types` and `policy_maxsize`.
 
-In frontend YForm forms the `filepond` field type (template `bootstrap`) sets all attributes itself; add `getStyles()`/`getScripts()` and – for guests – the session token as above. AI suggestions are not available in the frontend.
+In frontend YForm forms the `filepond` field type (template `bootstrap`) sets all attributes itself; add `getStyles()`/`getScripts()` and – for guests – the session flag as above. AI suggestions are not available in the frontend.
 
 On submit, the field in the frontend only accepts files that are already stored in the record or were uploaded in the same session; other file names are dropped. The server enforces the maximum number of files (`allowed_max_files`). In the backend, files from media categories the user has permissions for are accepted as well.
 
@@ -261,6 +261,7 @@ Further required and hidden fields can be set under Settings → Metadata.
 | `data-filepond-types` | allowed types, MIME or extension, e.g. `image/*,.pdf` | setting |
 | `data-filepond-maxfiles` | maximum number of files | setting |
 | `data-filepond-maxsize` | maximum size in MB | setting |
+| `data-filepond-layout` | Layout: `grid`, `list`, `compact`, `circle` | setting (`grid`) |
 | `data-filepond-lang` | `de_de` or `en_gb` | user language |
 | `data-filepond-skip-meta` | skip the metadata dialog | `false` |
 | `data-filepond-title-required` | title is required | setting |
@@ -283,15 +284,16 @@ The security attributes (`data-filepond-csrf`, `data-filepond-cat-sig`, `data-fi
 
 - Every request needs the addon's CSRF token (backend automatically, frontend via `widgetSecurityAttributes()`).
 - **Backend:** uploads only into categories with permissions; deleting only own uploads or with category permission.
-- **Frontend:** only YCom users or a session with the API token; category, types and size are signed and checked on the server; only the session's own uploads can be deleted.
+- **Frontend:** only YCom users or an enabled session (`filepond_guest`); at most 60 uploads per IP address and hour (`frontend_upload_limit`); category, types and size are signed and checked on the server; only the session's own uploads can be deleted.
 - The file type is checked by content (not by extension or browser information), plus the media pool rules for allowed extensions.
 - Chunks and metadata of an upload belong to the session that prepared it. Size, chunk count and field limits are checked as each chunk arrives; at most 20 uploads per session can be open at the same time.
 - Without field limits, the allowed file types from the settings apply, also for external clients.
 - Uploads are refused when free disk space runs low: at least twice the maximum file size or the value of the setting `min_free_disk_mb` must remain free (only via `rex_config::set('filepond_uploader', 'min_free_disk_mb', 2048)`). Leftovers of cancelled uploads are removed after 2 hours.
 - Signatures use their own key (not the API token), are valid for about 24 hours and only in the session that rendered them.
 - The **alt text checker** only shows and edits images from media categories the user has permissions for. **AI suggestions** require the permission `filepond_uploader[upload]` or `filepond_uploader[alt_checker]` (admins always) and permissions for the file's category; each user can make 100 requests per 10 minutes (`ai_rate_limit`).
-- Images above 50 megapixels are not processed by the server-side image optimisation with GD (left unchanged).
-- **External clients** without a session authenticate with the `api_token` parameter (Settings → System). Treat the token like a password.
+- Images above 50 megapixels (GD) or 100 megapixels (ImageMagick) are not processed by the server-side image optimisation (left unchanged); ImageMagick runs with memory and time limits.
+- **External clients** without a session authenticate with the POST parameter `api_token` or the header `X-FilePond-Token` (Settings → System), not via the URL. Treat the token like a password.
+- The YForm field's automatic cleanup only deletes files from the field's upload category. `filepond2email` only attaches files from filepond fields, none protected by YCom.
 
 ## PHP API and classes
 
@@ -336,6 +338,16 @@ pond.on('processfile', (error, file) => { /* … */ });
 Widgets are initialized when the page loads, in the backend additionally on `rex:ready`. For widgets added later: `document.dispatchEvent(new Event('filepond:init'))`.
 
 ## Styling
+
+Four layouts are available – default in the settings (Upload → Layout), per YForm field (option "Layout") or via `data-filepond-layout`:
+
+- **Tiles** (`grid`, default): previews in three columns.
+- **List** (`list`): one file per row with a small preview, suits documents.
+- **Compact** (`compact`): low drop area, rows without preview.
+- **Circle** (`circle`): a single image as a circle, e.g. a profile picture. Only applies to at most one file, otherwise tiles are shown.
+
+![Layouts](docs/darstellungen.png)
+
 
 Colours use CSS variables in `assets/filepond_widget.css` (`--fp-primary`, `--fp-border`, `--fp-background`, …) and follow the backend's dark mode. Override them in your project CSS:
 

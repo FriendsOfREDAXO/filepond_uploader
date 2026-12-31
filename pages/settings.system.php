@@ -67,6 +67,11 @@ $form->addRawField('
     </div>
 ');
 
+// Obergrenze für Gast-Uploads je IP-Adresse und Stunde
+$field = $form->addInputField('number', 'frontend_upload_limit', null, ['class' => 'form-control', 'min' => '1']);
+$field->setLabel($addon->i18n('filepond_settings_frontend_upload_limit'));
+$field->setNotice($addon->i18n('filepond_settings_frontend_upload_limit_notice'));
+
 $form->addFieldset($addon->i18n('filepond_settings_debug'));
 // Debug-Logging aktivieren
 $field = $form->addCheckboxField('enable_debug_logging');

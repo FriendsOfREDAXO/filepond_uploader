@@ -105,8 +105,22 @@
     // ---- Klassisches med_alt/ai_target_field-Feld (mediapool/media-Formular,
     // auch innerhalb von MediaPlace's nativem Metainfo-Canvas, siehe unten) ----
 
+    // MediaPlace bringt eigene KI-Knoepfe mit (data-ai-alt-url am #mp-root):
+    // dann im Overlay keine zweiten Knoepfe anhaengen
+    function mediaplaceHasOwnAi(el) {
+        var root = document.getElementById('mp-root');
+        if (!root || !root.getAttribute('data-ai-alt-url')) {
+            return false;
+        }
+        var node = el && el.jquery ? el[0] : el;
+        return !node || !!(node.closest && node.closest('#mp-overlay, #mp-detail, [data-ai-alt-attached]'));
+    }
+
     function addAiButton(inputField, langCode) {
         var $input = $(inputField);
+        if (mediaplaceHasOwnAi(inputField)) {
+            return;
+        }
 
         // Versteckte Inputs (z.B. von metainfo_lang_fields) überspringen
         if ($input.is('input[type="hidden"]') || $input.is(':hidden')) {
@@ -184,6 +198,9 @@
     }
 
     function addAiButtonForLangContainer($container) {
+        if (mediaplaceHasOwnAi($container)) {
+            return;
+        }
         if ($container.data('filepondAiAttached')) {
             return;
         }
@@ -319,7 +336,7 @@
     }
 
     function addOwnAltButton($wrap) {
-        if ($wrap.data('filepondAiAttached')) {
+        if ($wrap.data('filepondAiAttached') || mediaplaceHasOwnAi($wrap)) {
             return;
         }
         $wrap.data('filepondAiAttached', true);

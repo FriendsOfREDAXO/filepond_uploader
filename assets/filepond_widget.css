@@ -648,3 +648,29 @@ html.fp-image-editor-open {
     background: var(--fp-danger, #c74343);
     border-radius: 4px;
 }
+
+/* Darstellung (data-filepond-layout): Kacheln sind Standard, Liste/kompakt/rund zeigen eine Datei je Zeile */
+.filepond--root.fp-layout-list .filepond--list,
+.filepond--root.fp-layout-compact .filepond--list,
+.filepond--root.fp-layout-circle .filepond--list {
+    display: block !important;
+}
+
+.filepond--root.fp-layout-list .filepond--item,
+.filepond--root.fp-layout-compact .filepond--item,
+.filepond--root.fp-layout-circle .filepond--item {
+    width: 100%;
+}
+
+.filepond--root.fp-layout-compact .filepond--drop-label {
+    min-height: 2.75em;
+}
+
+.filepond--root.fp-layout-compact .filepond--drop-label label {
+    padding: 0.35em 0.5em;
+}
+
+.filepond--root.fp-layout-circle {
+    width: 170px;
+    max-width: 100%;
+}

@@ -315,3 +315,16 @@ filepond_yform_files_count = {0} files
 filepond_settings_image_editor = Image editor
 filepond_settings_image_editor_label = Edit images before upload (crop, rotate, flip)
 filepond_settings_image_editor_notice = Crop with free or fixed aspect ratio, rotate in 90° steps and flip. Available in the metadata dialog and, with delayed upload, directly on the file item. Supports JPEG, PNG and WebP.
+
+# Layout
+filepond_settings_layout = Layout
+filepond_settings_layout_notice = How files appear in the upload field. Can be overridden per YForm field (<code>data-filepond-layout</code>).
+filepond_yform_layout = Layout
+filepond_yform_layout_notice = "Circle" suits a single image (e.g. a profile picture) and only applies to at most one file.
+filepond_layout_default = As in settings
+filepond_layout_grid = Tiles
+filepond_layout_list = List
+filepond_layout_compact = Compact
+filepond_layout_circle = Circle (one image)
+filepond_settings_frontend_upload_limit = Frontend uploads per IP address and hour
+filepond_settings_frontend_upload_limit_notice = Applies to visitors and YCom users (not to the backend or API token). Default: 60.

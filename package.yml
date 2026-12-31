@@ -1,5 +1,5 @@
 package: filepond_uploader
-version: '3.1.4'
+version: '3.2.0'
 author: 'Friends Of REDAXO, KLXM Crossmedia GmbH (klxm.de), Thomas Skerbis'
 supportpage: https://github.com/FriendsOfREDAXO/filepond_uploader
 requires:
@@ -70,6 +70,8 @@ default_config:
     ai_max_image_dimension: 1024
     ai_alt_prompt: null
     items_per_page: 30
+    layout: 'grid'
+    frontend_upload_limit: 60
     required_metadata_fields: ''
     alt_checker_sort: 'createdate_desc'
     ycom_media_auth_defaults_enabled: false

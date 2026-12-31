@@ -107,7 +107,10 @@ if (rex::isBackend() && rex::getUser()) {
 
     // Verstecktes FilePond-Widget für den MediaPlace-Upload-Anbieter: nur mit MediaPlace und Recht
     $user = rex::getUser();
-    if (rex_addon::get('mediaplace')->isAvailable() && ($user->isAdmin() || $user->hasPerm('filepond_uploader[mediaplace_upload]'))) {
+    // Nur wenn FilePond in MediaPlace als Upload-Anbieter gewählt ist
+    if (rex_addon::get('mediaplace')->isAvailable()
+        && 'filepond' === rex_config::get('mediaplace', 'upload_provider', '')
+        && ($user->isAdmin() || $user->hasPerm('filepond_uploader[mediaplace_upload]'))) {
     rex_view::addJsFile($this->getAssetsUrl('mediaplace_upload_provider.js'));
     rex_extension::register('OUTPUT_FILTER', static function (rex_extension_point $ep): void {
         $subject = $ep->getSubject();
@@ -116,11 +119,17 @@ if (rex::isBackend() && rex::getUser()) {
         }
 
         $inject = '<div id="filepond-mp3-upload-provider-wrap" style="display:none">'
-            . '<input type="file" multiple'
+            . '<input type="hidden" value=""'
             . ' id="filepond-mp3-upload-provider"'
             . ' data-widget="filepond"'
             . ' data-filepond-cat="0"'
-            . Helper::configAttributes(['skip-meta' => false, 'delayed-upload' => false])
+            . Helper::configAttributes([
+                // Mit eigenen Metadaten fragt MediaPlace nach dem Upload selbst nach ALT-Text und Angaben
+                'skip-meta' => (bool) rex_config::get('mediaplace', 'enable_own_metadata', false),
+                'delayed-upload' => false,
+                // Je Durchgang wird geleert, eine Gesamtgrenze würde nur stören
+                'maxfiles' => null,
+            ])
             . ' />'
             . '</div>';
 

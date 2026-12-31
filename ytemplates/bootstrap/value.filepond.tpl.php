@@ -126,6 +126,7 @@ if (class_exists(Helper::class)) {
        data-filepond-types="<?= rex_escape((string) $dataTypes) ?>"
        data-filepond-maxsize="<?= rex_escape((string) $dataMaxSize) ?>"
        data-filepond-lang="<?= rex_escape((string) $langCode) ?>"
+       data-filepond-layout="<?= rex_escape(Helper::layout(is_string($layout = $this->getElement('layout')) ? $layout : null)) ?>"
       <?= Helper::imageEditorAttribute() ?>
        data-filepond-skip-meta="<?= $skip_meta ? 'true' : 'false' ?>"
        data-filepond-chunk-enabled="<?= $chunk_enabled ? 'true' : 'false' ?>"
