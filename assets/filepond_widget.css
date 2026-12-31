@@ -621,11 +621,28 @@ file-pond.fp5::part(entry-button):focus-visible {
     opacity: 1;
 }
 
-/* grid: preview on top, name and remove button below */
+/* grid: tiles side by side, preview on top, name and remove button below */
 file-pond.fp5::part(entry-media) {
     grid-area: 1 / 1 / 2 / 4;
-    height: 11em;
+    height: auto;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
+}
+
+file-pond.fp5-layout-grid::part(entry-list) {
+    flex-flow: row wrap;
+    gap: 0.5em;
+}
+
+file-pond.fp5-layout-grid::part(entry-list-item) {
+    flex: 0 0 calc((100% - 1em) / 3);
+    min-width: 0;
+}
+
+@media (max-width: 768px) {
+    file-pond.fp5-layout-grid::part(entry-list-item) {
+        flex-basis: calc((100% - 0.5em) / 2);
+    }
 }
 
 file-pond.fp5-layout-grid::part(entry-info),
