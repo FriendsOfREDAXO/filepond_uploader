@@ -2,7 +2,7 @@
 
 File uploader for the REDAXO media pool based on [FilePond 5](https://pqina.nl/filepond/): chunked upload for large files, metadata dialog with meta info fields, built-in image editor, AI alt texts via [AI Platform](https://github.com/FriendsOfREDAXO/ai_platform), YForm field type, frontend use and MediaPlace integration.
 
-![Screenshot](docs/titelbild.png)
+![Screenshot](https://github.com/FriendsOfREDAXO/filepond_uploader/blob/assets/screenshot-4.png?raw=true)
 
 German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https://github.com/FriendsOfREDAXO/uppy)
 
@@ -372,7 +372,7 @@ Four layouts are available – default in the settings (Upload → Layout), per 
 - **Compact** (`compact`): low drop area, rows without preview.
 - **Circle** (`circle`): a single image as a circle, e.g. a profile picture. Only applies to at most one file, otherwise tiles are shown.
 
-![Layouts](docs/darstellungen.png)
+![Layouts](https://github.com/FriendsOfREDAXO/filepond_uploader/blob/assets/darstellungen-4.png?raw=true)
 
 
 Files can be sorted by drag and drop (hold briefly, then drag); the order is stored.

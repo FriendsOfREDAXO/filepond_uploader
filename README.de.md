@@ -2,7 +2,7 @@
 
 Datei-Uploader für den REDAXO-Medienpool auf Basis von [FilePond 5](https://pqina.nl/filepond/): Chunk-Upload für große Dateien, Metadaten-Dialog mit MetaInfo-Feldern, eigener Bildeditor, KI-Alt-Texte über [AI Platform](https://github.com/FriendsOfREDAXO/ai_platform), YForm-Feldtyp, Frontend-Einsatz und MediaPlace-Anbindung.
 
-![Screenshot](docs/titelbild.png)
+![Screenshot](https://github.com/FriendsOfREDAXO/filepond_uploader/blob/assets/screenshot-4.png?raw=true)
 
 Alternative: [uppy](https://github.com/FriendsOfREDAXO/uppy)
 
@@ -372,7 +372,7 @@ Vier Darstellungen stehen zur Wahl – Standard in den Einstellungen (Upload →
 - **Kompakt** (`compact`): niedrige Ablagefläche, Zeilen ohne Vorschaubild.
 - **Rund** (`circle`): ein einzelnes Bild als Kreis, z. B. für ein Profilbild. Gilt nur bei höchstens einer Datei, sonst werden Kacheln gezeigt.
 
-![Darstellungen](docs/darstellungen.png)
+![Darstellungen](https://github.com/FriendsOfREDAXO/filepond_uploader/blob/assets/darstellungen-4.png?raw=true)
 
 
 Dateien lassen sich per Drag & Drop sortieren (kurz halten, dann ziehen); die Reihenfolge wird gespeichert.
