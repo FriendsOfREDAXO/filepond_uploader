@@ -49,16 +49,9 @@ class Helper
         $addon = rex_addon::get('filepond_uploader');
 
         $jsFiles = [
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-file-validate-type.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-file-validate-size.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-exif-orientation.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-preview.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-resize.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-transform.min.js'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-edit.min.js'),
-            $addon->getAssetsUrl('filepond/filepond.min.js'),
             $addon->getAssetsUrl('filepond_modal.js'),
             $addon->getAssetsUrl('filepond_image_editor.js'),
+            $addon->getAssetsUrl('filepond_dialog.js'),
             $addon->getAssetsUrl('filepond_widget.js'),
         ];
 
@@ -99,9 +92,6 @@ class Helper
         $addon = rex_addon::get('filepond_uploader');
 
         $cssFiles = [
-            $addon->getAssetsUrl('filepond/filepond.min.css'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-preview.min.css'),
-            $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-edit.min.css'),
             $addon->getAssetsUrl('filepond_modal.css'),
             $addon->getAssetsUrl('filepond_widget.css'),
             $addon->getAssetsUrl('filepond-custom-styles.css'),
