@@ -11,7 +11,6 @@ German documentation: [README.de.md](README.de.md) · Alternative: [uppy](https:
 - [Features](#features)
 - [Requirements and installation](#requirements-and-installation)
 - [Upgrading from 3.x (4.0)](#upgrading-from-3x-40)
-- [Upgrading from 2.x](#upgrading-from-2x)
 - [Settings](#settings)
 - [In the backend](#in-the-backend)
 - [YForm field type](#yform-field-type)
@@ -64,17 +63,7 @@ Check your own code for the following:
 
 The update removes the FilePond 4 files from `assets/`.
 
-## Upgrading from 2.x
-
-3.0.0 contains changes that can affect your own extensions:
-
-- **Namespace** `FriendsOfRedaxo\FilePondUploader`. The old class names (`filepond_helper`, `rex_api_filepond_*`, `filepond_alt_text_checker`, `filepond_ai_alt_generator`, `FriendsOfRedaxo\FilePond\FilePondMediaCleanup`, …) keep working as aliases.
-- **AI only via AI Platform.** The built-in connections for Gemini, Cloudflare and Open WebUI are removed, together with their settings. Create a profile of type "image understanding" in AI Platform and select it in the FilePond settings.
-- **Custom widgets need security attributes:** every request needs a CSRF token, frontend uploads additionally need a signed category. Output `Helper::widgetSecurityAttributes()` in custom widgets (see [In the frontend](#in-the-frontend)). Backend pages get the token automatically.
-- **Removed:** Info Center widget, "Bulk Resize", the API functions `load`, `restore`, `cancel-upload` and `save_metadata`, the session switches `filepond_no_meta` and `filepond_title_required` (use `data-filepond-skip-meta` and `data-filepond-title-required` instead).
-- **Settings** are split into tabs. Existing values are kept; the update removes keys that are no longer used.
-
-All changes are listed in the [CHANGELOG](CHANGELOG.md).
+Coming from 2.x? The changes of 3.0 are listed in the [CHANGELOG](CHANGELOG.md) under 3.0.0; the old class names keep working as aliases.
 
 ## Settings
 
