@@ -58,7 +58,7 @@ body.rex-theme-dark {
 
 /* Prefer dark theme support (Theme "auto" or no explicit theme) */
 @media (prefers-color-scheme: dark) {
-    body:not(.rex-theme-light):not(.rex-theme-dark) {
+    body.rex-has-theme:not(.rex-theme-light):not(.rex-theme-dark) {
         --fp-primary: #3bb594;
         --fp-primary-hover: #4dcaa8;
         --fp-danger: #c74343;
@@ -565,8 +565,27 @@ file-pond.fp5 {
     margin-bottom: 1em;
     font-size: var(--fp-text-size);
     color: var(--fp-text);
+    /* FilePond derives its colours from CanvasText/Canvas, i.e. from color-scheme only. Taking them
+       from the --fp-* variables makes it follow REDAXO's theme setting (light, dark, auto). */
+    --default-color: var(--fp-text);
+    --default-background-color: color-mix(in srgb, var(--fp-text) 8%, var(--fp-background));
     --default-accent-color: var(--fp-primary);
     --default-border-radius: 0.5em;
+}
+
+/* Native parts (scrollbars, focus rings) follow the backend theme as well */
+body.rex-has-theme file-pond.fp5 {
+    color-scheme: light;
+}
+
+body.rex-theme-dark file-pond.fp5 {
+    color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    body.rex-has-theme:not(.rex-theme-light) file-pond.fp5 {
+        color-scheme: dark;
+    }
 }
 
 /* entry variables are reset on the list element itself, so they are set there */
@@ -585,6 +604,14 @@ file-pond.fp5::part(frame-element) {
 file-pond.fp5::part(entry-load-state) {
     grid-area: 1 / 3;
     justify-self: end;
+    /* Stays clickable above the error message of rejected files */
+    position: relative;
+    z-index: 3;
+}
+
+/* Error message of rejected files leaves room for the remove button */
+file-pond.fp5::part(entry-status) {
+    padding-inline-end: 2.5em;
 }
 
 file-pond.fp5::part(entry-info) {

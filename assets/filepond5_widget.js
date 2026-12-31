@@ -58,6 +58,16 @@ const TYPE_LABELS = Object.fromEntries(Object.entries(MIME_BY_EXTENSION)
     .filter(([, mime]) => mime.includes('vnd.') || mime.includes('msword'))
     .map(([ext, mime]) => [mime.split('/')[1].toUpperCase(), ext.toUpperCase()]));
 
+/** Readable name of an accepted type: "image/*" -> "Bild", vnd. types -> "DOCX", others -> "PDF". */
+const typeLabel = (mime, locale) => {
+    const [main, sub = ''] = String(mime).split('/');
+    if ('*' === sub) {
+        const key = 'fileMainType' + main.charAt(0).toUpperCase() + main.slice(1);
+        return typeof locale[key] === 'string' ? locale[key] : main;
+    }
+    return TYPE_LABELS[sub.toUpperCase()] || sub.toUpperCase();
+};
+
 const isGerman = (lang) => String(lang || '').toLowerCase().startsWith('de');
 const extensionOf = (name) => (String(name).split('.').pop() || '').toLowerCase();
 
@@ -300,8 +310,7 @@ const fileIcon = (name) => {
         canvas.width = 400;
         canvas.height = 300;
         const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#eef1f4';
-        ctx.fillRect(0, 0, 400, 300);
+        // Transparent background: the tile colour comes from the theme (light/dark)
         ctx.lineJoin = 'round';
         ctx.lineWidth = 4;
         ctx.strokeStyle = '#c5ccd3';
@@ -440,7 +449,11 @@ const initInput = (input) => {
         element.maxFiles = maxFiles;
     }
     element.maxSize = (parseInt(d.filepondMaxsize || '10', 10) || 10) + 'MB';
-    element.FileMimeTypeValidator = { accept: toMimeList(d.filepondTypes || 'image/*') };
+    element.FileMimeTypeValidator = {
+        accept: toMimeList(d.filepondTypes || 'image/*'),
+        // Tile message lists readable names instead of locale keys ("fileMainTypeImage")
+        format: (types) => types.map((mime) => typeLabel(mime, locale)).join(', '),
+    };
     element.FileExtensionValidator = { accept: [] };
     // The hidden input carries the form value, the element itself submits nothing
     element.ValueCallbackStore = { entryToValue: () => undefined };
