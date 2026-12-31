@@ -1,6 +1,7 @@
 <?php
 
 use FriendsOfRedaxo\FilePondUploader\Config;
+use FriendsOfRedaxo\FilePondUploader\Helper;
 use FriendsOfRedaxo\FilePondUploader\MediaCleanup;
 
 class rex_yform_value_filepond extends rex_yform_value_abstract
@@ -121,8 +122,14 @@ class rex_yform_value_filepond extends rex_yform_value_abstract
         $table = (string) ($this->params['main_table'] ?? '');
         $id = (int) ($this->params['main_id'] ?? 0);
 
+        // Nur Dateien aus der Upload-Kategorie des Feldes löschen, keine anderswo ausgewählten Medien
+        $category = $this->getElement('category');
+        $uploadCategory = is_numeric($category) ? (int) $category : Config::int('category_id', 0);
+
         foreach (array_diff($this->storedFiles, $current) as $filename) {
-            if (null === rex_media::get($filename) || [] !== MediaCleanup::findUsages($filename, $table, $id, $this->getName())) {
+            $media = rex_media::get($filename);
+            if (null === $media || $media->getCategoryId() !== $uploadCategory
+                || [] !== MediaCleanup::findUsages($filename, $table, $id, $this->getName())) {
                 continue;
             }
 
@@ -284,6 +291,16 @@ class rex_yform_value_filepond extends rex_yform_value_abstract
                     'type' => 'text',
                     'label' => rex_i18n::msg('filepond_yform_empty_value'),
                     'default' => rex_i18n::msg('filepond_yform_empty_value_default'),
+                ],
+                'layout' => [
+                    'type' => 'choice',
+                    'label' => rex_i18n::msg('filepond_yform_layout'),
+                    'choices' => ['' => rex_i18n::msg('filepond_layout_default')] + array_combine(
+                        Helper::LAYOUTS,
+                        array_map(static fn (string $l): string => rex_i18n::msg('filepond_layout_' . $l), Helper::LAYOUTS),
+                    ),
+                    'notice' => rex_i18n::msg('filepond_yform_layout_notice'),
+                    'default' => '',
                 ],
                 'skip_meta' => ['type' => 'checkbox', 'label' => rex_i18n::msg('filepond_yform_skip_meta'), 'default' => '0', 'options' => '0,1'],
                 'chunk_enabled' => [

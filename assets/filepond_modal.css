@@ -1,0 +1,255 @@
+/* Metadata dialog (SimpleModal in filepond_modal.js) */
+:root {
+    --modal-color-bg: #fff;
+    --modal-color-text: #283542;
+    --modal-color-border: #ced4da;
+    --modal-color-header: #283542;
+    --modal-color-header-text: #fff;
+    --modal-color-footer: #f5f5f5;
+    --modal-color-input: #fff;
+    --modal-color-input-border: #ced4da;
+    --modal-color-primary: #3bb594;
+    --modal-color-primary-hover: #318c73;
+    --modal-color-danger: #c33;
+    --modal-color-danger-hover: #a52b2b;
+    --modal-backdrop: rgba(40, 53, 66, .95);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --modal-color-bg: #32373c;
+        --modal-color-text: #f5f5f5;
+        --modal-color-border: #404448;
+        --modal-color-header: #202528;
+        --modal-color-footer: #282c30;
+        --modal-color-input: #32373c;
+        --modal-color-input-border: #404448;
+        --modal-backdrop: rgba(0, 0, 0, 0.9);
+    }
+}
+
+/* Dark Mode via REDAXO Theme Class */
+body.rex-theme-dark .simple-modal {
+    --modal-color-bg: #202528;
+    --modal-color-text: #dfe3e6;
+    --modal-color-border: #333b41;
+    --modal-color-header: #15191c;
+    --modal-color-header-text: #fff;
+    --modal-color-footer: #202528;
+    --modal-color-input: #15191c;
+    --modal-color-input-border: #333b41;
+    --modal-backdrop: rgba(0, 0, 0, 0.85);
+}
+
+/* Dark Mode via MediaPlace's eigenen Umschalter (#mp-overlay.mp-dark-mode) --
+   unabhaengig von body.rex-theme-dark oben: SimpleModal haengt sich an
+   document.body (ausserhalb von #mp-overlay), ein Ahnen-Selektor wuerde hier
+   nicht greifen. Eigene Klasse statt Verschachtelung, siehe SimpleModal.show(). */
+.simple-modal.simple-modal-mp-dark {
+    --modal-color-bg: #202528;
+    --modal-color-text: #dfe3e6;
+    --modal-color-border: #333b41;
+    --modal-color-header: #15191c;
+    --modal-color-header-text: #fff;
+    --modal-color-footer: #202528;
+    --modal-color-input: #15191c;
+    --modal-color-input-border: #333b41;
+    --modal-backdrop: rgba(0, 0, 0, 0.85);
+}
+
+.simple-modal {
+    position: fixed;
+    inset: 0;
+    background: var(--modal-backdrop);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    /* Muss ueber #mp-overlay liegen (siehe mediaplace.css,
+       aktuell z-index:999999), sonst rendert dieses Modal
+       unsichtbar dahinter, wenn es -- wie beim MediaPlace-
+       Upload-Anbieter -- waehrend geoeffnetem MediaPlace-
+       Overlay erscheint. Bleibt unterhalb von
+       .for-a11y-panel (1000300 in mediaplace.css), das
+       bewusst immer alles andere ueberdecken soll. */
+    z-index: 1000000;
+    opacity: 0;
+    transition: opacity .3s ease;
+    padding: 20px;
+}
+
+.simple-modal.show {
+    opacity: 1;
+}
+
+.simple-modal.show .simple-modal-content {
+    transform: translate(0) scale(1);
+    opacity: 1;
+}
+
+.simple-modal-content {
+    background: var(--modal-color-bg);
+    color: var(--modal-color-text);
+    border-radius: 4px;
+    max-width: 800px;
+    width: 100%;
+    max-height: 90vh;
+    transform: translateY(-20px) scale(.95);
+    opacity: 0;
+    transition: all .3s ease;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.simple-modal-header {
+    background: var(--modal-color-header);
+    color: var(--modal-color-header-text);
+    padding: 15px 20px;
+    border-radius: 4px 4px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.simple-modal-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: normal;
+    color: var(--modal-color-header-text);
+}
+
+.simple-modal-close {
+    color: var(--modal-color-header-text);
+    border: 0;
+    background: none;
+    font-size: 24px;
+    cursor: pointer;
+    padding: 0;
+    opacity: .75;
+    transition: opacity .2s;
+}
+
+.simple-modal-close:hover {
+    opacity: 1;
+}
+
+.simple-modal-body {
+    padding: 20px;
+    overflow: auto;
+}
+
+.simple-modal-footer {
+    background: var(--modal-color-footer);
+    padding: 15px 20px;
+    border-top: 1px solid var(--modal-color-border);
+    border-radius: 0 0 4px 4px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.simple-modal-grid {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) 2fr;
+    gap: 20px;
+}
+
+.simple-modal-preview {
+    background: var(--modal-color-footer);
+    border: 1px solid var(--modal-color-border);
+    border-radius: 4px;
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.simple-modal-preview img,
+.simple-modal-preview video {
+    max-width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+}
+
+.simple-modal input:not([type="checkbox"]):not([type="radio"]),
+.simple-modal textarea {
+    width: 100%;
+    padding: 8px;
+    background: var(--modal-color-input);
+    border: 1px solid var(--modal-color-input-border);
+    border-radius: 4px;
+    color: var(--modal-color-text);
+}
+
+.simple-modal textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.simple-modal input[type="checkbox"],
+.simple-modal input[type="radio"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--modal-color-primary);
+}
+
+.simple-modal input:focus,
+.simple-modal textarea:focus {
+    border-color: var(--modal-color-primary);
+    outline: none;
+}
+
+.simple-modal label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.simple-modal .help-text {
+    font-size: 0.85em;
+    opacity: 0.7;
+    margin-top: 4px;
+}
+
+.simple-modal .modal-btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 0;
+    cursor: pointer;
+    min-width: 80px;
+    font-size: 14px;
+    transition: .2s ease;
+    background: var(--modal-color-primary);
+    color: #fff;
+}
+
+.simple-modal .modal-btn:hover {
+    background: var(--modal-color-primary-hover);
+}
+
+.simple-modal .modal-btn.danger {
+    background: var(--modal-color-danger);
+}
+
+.simple-modal .modal-btn.danger:hover {
+    background: var(--modal-color-danger-hover);
+}
+
+.simple-modal-file-icon {
+    font-size: 3rem;
+    opacity: 0.7;
+}
+
+.simple-modal-form-group {
+    margin-bottom: 15px;
+}
+
+@media (max-width: 768px) {
+    .simple-modal-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .simple-modal-preview {
+        max-height: 200px;
+    }
+}

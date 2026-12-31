@@ -67,6 +67,17 @@ if (!empty($mediaCategories)) {
     $addCategories($mediaCategories);
 }
 
+// Darstellung des Widgets
+$field = $form->addSelectField('layout', null, [
+    'class' => 'form-control selectpicker'
+]);
+$field->setLabel($addon->i18n('filepond_settings_layout'));
+$select = $field->getSelect();
+foreach (\FriendsOfRedaxo\FilePondUploader\Helper::LAYOUTS as $layout) {
+    $select->addOption($addon->i18n('filepond_layout_' . $layout), $layout);
+}
+$field->setNotice($addon->i18n('filepond_settings_layout_notice'));
+
 $form->addRawField('</div>');
 
 // Rechte Spalte

@@ -317,3 +317,16 @@ filepond_yform_files_count = {0} Dateien
 filepond_settings_image_editor = Bildeditor
 filepond_settings_image_editor_label = Bilder vor dem Upload bearbeiten (Zuschneiden, Drehen, Spiegeln)
 filepond_settings_image_editor_notice = Zuschnitt mit freiem oder festem Seitenverhältnis, Drehung in 90°-Schritten und Spiegeln. Erreichbar im Metadaten-Dialog und bei verzögertem Upload direkt am Dateieintrag. Unterstützt JPEG, PNG und WebP.
+
+# Darstellung
+filepond_settings_layout = Darstellung
+filepond_settings_layout_notice = Wie Dateien im Upload-Feld erscheinen. Lässt sich je YForm-Feld überschreiben (<code>data-filepond-layout</code>).
+filepond_yform_layout = Darstellung
+filepond_yform_layout_notice = „Rund“ passt für ein einzelnes Bild (z. B. Profilbild) und gilt nur bei höchstens einer Datei.
+filepond_layout_default = Wie in den Einstellungen
+filepond_layout_grid = Kacheln
+filepond_layout_list = Liste
+filepond_layout_compact = Kompakt
+filepond_layout_circle = Rund (ein Bild)
+filepond_settings_frontend_upload_limit = Uploads im Frontend je IP-Adresse und Stunde
+filepond_settings_frontend_upload_limit_notice = Gilt für Besucher und YCom-Benutzer (nicht für Backend und API-Token). Standard: 60.

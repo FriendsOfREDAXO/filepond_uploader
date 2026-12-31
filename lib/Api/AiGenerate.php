@@ -20,6 +20,7 @@ use rex_ycom_auth;
 use FriendsOfRedaxo\FilePondUploader\Ai\AltTextGenerator;
 use FriendsOfRedaxo\FilePondUploader\AltTextChecker;
 use FriendsOfRedaxo\FilePondUploader\Config;
+use FriendsOfRedaxo\FilePondUploader\RateLimit;
 
 /**
  * API Endpoint für AI Alt-Text Generierung.
@@ -149,38 +150,8 @@ class AiGenerate extends rex_api_function
     public static function consumeRateLimit(rex_user $user): bool
     {
         $limit = Config::int('ai_rate_limit', 100);
-        if ($limit <= 0) {
-            $limit = 100;
-        }
-        $window = 600;
 
-        $dir = rex_path::addonCache('filepond_uploader', 'ai_rate');
-        if (!rex_dir::create($dir)) {
-            return true;
-        }
-        $handle = @fopen($dir . '/' . $user->getId() . '.json', 'c+');
-        if (false === $handle) {
-            return true;
-        }
-
-        try {
-            flock($handle, LOCK_EX);
-            $stamps = json_decode((string) stream_get_contents($handle), true);
-            $since = time() - $window;
-            $stamps = array_values(array_filter(is_array($stamps) ? $stamps : [], static fn ($t): bool => is_int($t) && $t > $since));
-            if (count($stamps) >= $limit) {
-                return false;
-            }
-            $stamps[] = time();
-            ftruncate($handle, 0);
-            rewind($handle);
-            fwrite($handle, (string) json_encode($stamps));
-
-            return true;
-        } finally {
-            flock($handle, LOCK_UN);
-            fclose($handle);
-        }
+        return RateLimit::consume('ai', (string) $user->getId(), $limit > 0 ? $limit : 100, 600);
     }
 
     public function execute(): rex_api_result

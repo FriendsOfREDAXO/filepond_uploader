@@ -6,6 +6,7 @@ use FriendsOfRedaxo\FilePondUploader\Config;
 use FriendsOfRedaxo\FilePondUploader\Helper;
 use FriendsOfRedaxo\FilePondUploader\MediaCleanup;
 use FriendsOfRedaxo\FilePondUploader\MetadataWriter;
+use FriendsOfRedaxo\FilePondUploader\RateLimit;
 use GdImage;
 use Throwable;
 use rex;
@@ -57,6 +58,9 @@ class Upload extends rex_api_function
 
     /** Größte Bildfläche, die GD serverseitig verarbeitet (Megapixel); größere Bilder bleiben unverändert. */
     private const GD_MAX_MEGAPIXEL = 50;
+
+    /** Obergrenze für die serverseitige Bildverarbeitung (ImageMagick und GD). */
+    private const MAX_PROCESS_MEGAPIXEL = 100;
 
     protected $published = true;
     protected string $chunksDir = '';
@@ -211,6 +215,15 @@ class Upload extends rex_api_function
     /**
      * Normalisiert einen Dateinamen, während die Dateiendung beibehalten wird.
      */
+    /** Ersetzt Punkte im Basisnamen durch Unterstriche, die Endung bleibt. */
+    protected static function withoutInnerDots(string $filename): string
+    {
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        $basename = str_replace('.', '_', pathinfo($filename, PATHINFO_FILENAME));
+
+        return '' !== $extension ? $basename . '.' . $extension : $basename;
+    }
+
     protected function normalizeFilename(string $filename): string
     {
         // Dateiendung extrahieren
@@ -273,25 +286,37 @@ class Upload extends rex_api_function
             throw new rex_api_exception('No file chunk uploaded');
         }
 
-        $chunkSize = (int) filesize($file['tmp_name']);
-        $chunkDir = $this->chunksDir . '/' . $fileId;
-        // Alle Chunks vor dem letzten sind gleich groß: deren Ende darf die Maximalgröße nicht überschreiten
-        $isLast = $chunkIndex === $totalChunks - 1;
-        if ($chunkSize > $maxSize
-            || (!$isLast && ($chunkIndex + 1) * $chunkSize > $maxSize)
-            || self::directorySize($chunkDir, (string) $chunkIndex) + $chunkSize > $maxSize) {
-            // Zu große Uploads sofort verwerfen, nicht erst beim Aufräumen
-            rex_dir::delete($chunkDir);
-            rex_file::delete($metaFile);
-            throw new rex_api_exception('File too large');
+        // Parallele Chunks desselben Uploads nacheinander prüfen und ablegen (Größenprüfung)
+        $lock = @fopen($metaFile, 'r');
+        if (false !== $lock) {
+            flock($lock, LOCK_EX);
         }
-        if ('token' !== $this->caller && $this->openUploadBytes() + $chunkSize > $maxSize * self::MAX_OPEN_BYTES_FACTOR) {
-            throw new rex_api_exception('Too many uploads in progress');
-        }
-        $this->ensureDiskSpace();
+        try {
+            $chunkSize = (int) filesize($file['tmp_name']);
+            $chunkDir = $this->chunksDir . '/' . $fileId;
+            // Alle Chunks vor dem letzten sind gleich groß: deren Ende darf die Maximalgröße nicht überschreiten
+            $isLast = $chunkIndex === $totalChunks - 1;
+            if ($chunkSize > $maxSize
+                || (!$isLast && ($chunkIndex + 1) * $chunkSize > $maxSize)
+                || self::directorySize($chunkDir, (string) $chunkIndex) + $chunkSize > $maxSize) {
+                // Zu große Uploads sofort verwerfen, nicht erst beim Aufräumen
+                rex_dir::delete($chunkDir);
+                rex_file::delete($metaFile);
+                throw new rex_api_exception('File too large');
+            }
+            if ('token' !== $this->caller && $this->openUploadBytes() + $chunkSize > $maxSize * self::MAX_OPEN_BYTES_FACTOR) {
+                throw new rex_api_exception('Too many uploads in progress');
+            }
+            $this->ensureDiskSpace();
 
-        if (!rex_dir::create($chunkDir) || !move_uploaded_file($file['tmp_name'], $chunkDir . '/' . $chunkIndex)) {
-            throw new rex_api_exception('Could not store chunk');
+            if (!rex_dir::create($chunkDir) || !move_uploaded_file($file['tmp_name'], $chunkDir . '/' . $chunkIndex)) {
+                throw new rex_api_exception('Could not store chunk');
+            }
+        } finally {
+            if (false !== $lock) {
+                flock($lock, LOCK_UN);
+                fclose($lock);
+            }
         }
         // Laufende Uploads gelten nicht als verwaist
         @touch($metaFile);
@@ -408,6 +433,9 @@ class Upload extends rex_api_function
                 throw new rex_api_exception('No file uploaded');
             }
         }
+
+        // Keine weiteren Punkte vor der Endung (z. B. "datei.php.jpg"), den Rest regelt der Medienpool
+        $file['name'] = self::withoutInnerDots((string) ($file['name'] ?? ''));
 
         $fileId = rex_request('fileId', 'string', '');
 
@@ -589,6 +617,11 @@ class Upload extends rex_api_function
             ],
         ];
 
+        // Gäste: Obergrenze je IP-Adresse, eine neue Session setzt sie nicht zurück
+        if ('frontend' === $this->caller && !RateLimit::consume('upload_ip', hash('sha256', (string) rex_server('REMOTE_ADDR', 'string', '')), max(1, Config::int('frontend_upload_limit', 60)), 3600)) {
+            throw new rex_api_exception('Too many uploads, please try again later');
+        }
+
         try {
             $result = rex_media_service::addMedia($data, true);
             if ($result['ok']) {
@@ -743,6 +776,12 @@ class Upload extends rex_api_function
         if (!in_array($type, [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
             return;
         }
+        // Extrem große Bilder (z. B. kleine Datei mit riesigen Abmessungen) gar nicht erst dekodieren
+        if ($width * $height > self::MAX_PROCESS_MEGAPIXEL * 1000000) {
+            $this->log('warning', 'Image too large for processing, left unchanged');
+
+            return;
+        }
 
         $needsResize = $width > $maxPixel || $height > $maxPixel;
         $orientation = $fixOrientation ? $this->exifOrientation($tmpFile, $type) : 1;
@@ -792,7 +831,10 @@ class Upload extends rex_api_function
      */
     protected function processImageWithImageMagick(string $tmpFile, string $convertBin, int $maxPixel, int $quality, bool $needsResize, int $type): void
     {
-        $cmd = escapeshellcmd($convertBin) . ' ' . escapeshellarg($tmpFile) . ' -auto-orient';
+        // Ressourcen begrenzen, damit ein präpariertes Bild den Server nicht auslastet
+        $cmd = escapeshellcmd($convertBin)
+            . ' -limit memory 256MiB -limit map 512MiB -limit area 128MP -limit disk 1GiB -limit time 60'
+            . ' ' . escapeshellarg($tmpFile) . ' -auto-orient';
         if ($needsResize) {
             $cmd .= ' -resize ' . escapeshellarg($maxPixel . 'x' . $maxPixel . '>');
         }

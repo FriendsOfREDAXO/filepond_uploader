@@ -11,11 +11,26 @@ use rex_login;
 use rex_url;
 use rex_view;
 
+use function in_array;
 use function is_bool;
 use function is_string;
 
 class Helper
 {
+    /** Darstellungen des Widgets: Kacheln, Liste, kompakt, rund (ein Bild). */
+    public const LAYOUTS = ['grid', 'list', 'compact', 'circle'];
+
+    /** Liefert eine gültige Darstellung; unbekannte Werte fallen auf die Einstellung bzw. „grid“ zurück. */
+    public static function layout(?string $layout = null): string
+    {
+        if (null !== $layout && in_array($layout, self::LAYOUTS, true)) {
+            return $layout;
+        }
+        $configured = Config::string('layout', 'grid');
+
+        return in_array($configured, self::LAYOUTS, true) ? $configured : 'grid';
+    }
+
     // Tracking variables for scripts and styles
     private static bool $scriptsIncluded = false;
     private static bool $stylesIncluded = false;
@@ -87,6 +102,7 @@ class Helper
             $addon->getAssetsUrl('filepond/filepond.min.css'),
             $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-preview.min.css'),
             $addon->getAssetsUrl('filepond/plugins/filepond-plugin-image-edit.min.css'),
+            $addon->getAssetsUrl('filepond_modal.css'),
             $addon->getAssetsUrl('filepond_widget.css'),
             $addon->getAssetsUrl('filepond-custom-styles.css'),
             $addon->getAssetsUrl('filepond_metainfo_lang.css'),
@@ -272,6 +288,7 @@ class Helper
             'ai-enabled' => rex::isBackend() && Config::isEnabled('enable_ai_alt') && Config::isEnabled('enable_ai_upload_modal', true),
             'ai-target-field' => Config::string('ai_target_field', 'med_alt'),
             'media-url' => rex_url::media(),
+            'layout' => self::layout(),
         ], $overrides);
 
         $html = '';

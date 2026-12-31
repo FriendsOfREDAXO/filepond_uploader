@@ -38,7 +38,11 @@ trait AuthorizesRequests
         $apiToken = rex_config::get('filepond_uploader', 'api_token', '');
         $apiToken = is_string($apiToken) ? $apiToken : '';
 
-        $requestToken = rex_request('api_token', 'string', '');
+        // Nur per POST oder Header, nicht in der URL (landet sonst in Logs und Referrern)
+        $requestToken = rex_post('api_token', 'string', '');
+        if ('' === $requestToken) {
+            $requestToken = rex_server('HTTP_X_FILEPOND_TOKEN', 'string', '');
+        }
         if ('' !== $requestToken) {
             if ('' === $apiToken || !hash_equals($apiToken, $requestToken)) {
                 throw new rex_api_exception('Unauthorized');
@@ -60,8 +64,11 @@ trait AuthorizesRequests
             return;
         }
 
+        // Gäste: Freigabe per Session-Flag; der API-Token in der Session gilt weiterhin (ältere Integrationen)
         $sessionToken = rex_session('filepond_token', 'string', '');
-        if ($this->isYcomUser() || ('' !== $apiToken && '' !== $sessionToken && hash_equals($apiToken, $sessionToken))) {
+        if ($this->isYcomUser()
+            || true === rex_session('filepond_guest', 'bool', false)
+            || ('' !== $apiToken && '' !== $sessionToken && hash_equals($apiToken, $sessionToken))) {
             $this->caller = 'frontend';
 
             return;

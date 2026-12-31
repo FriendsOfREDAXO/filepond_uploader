@@ -18,11 +18,8 @@ if (!$addon->isAvailable()) {
 
 rex_login::startSession();
 
-// Gäste ohne YCom-Login: API-Token in die Session spiegeln (nie im HTML ausgeben)
-$apiToken = Config::string('api_token');
-if ('' !== $apiToken) {
-    rex_set_session('filepond_token', $apiToken);
-}
+// Gäste ohne YCom-Login für Uploads freigeben
+rex_set_session('filepond_guest', true);
 
 $categoryId = Config::int('category_id', 0);
 $allowedTypes = 'image/*,application/pdf';

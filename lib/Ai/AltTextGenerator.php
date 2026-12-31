@@ -536,6 +536,12 @@ class AltTextGenerator
             throw new Exception(rex_i18n::rawMsg('filepond_ai_err_svg'));
         }
 
+        // Riesige Abmessungen nicht dekodieren (Speicher)
+        $dimensions = @getimagesizefromstring($imageData);
+        if (false !== $dimensions && $dimensions[0] * $dimensions[1] > 100000000) {
+            throw new Exception('Bild ist für die Verarbeitung zu groß');
+        }
+
         $specialMimes = ['image/heic', 'image/heif', 'image/avif', 'image/webp'];
         if (in_array($mimeType, $specialMimes, true)) {
             if ($isPath) {
@@ -645,6 +651,8 @@ class AltTextGenerator
         }
 
         try {
+            Imagick::setResourceLimit(Imagick::RESOURCETYPE_MEMORY, 256 * 1024 * 1024);
+            Imagick::setResourceLimit(Imagick::RESOURCETYPE_AREA, 128000000);
             $image = new Imagick();
             $image->readImage($filePath);
 

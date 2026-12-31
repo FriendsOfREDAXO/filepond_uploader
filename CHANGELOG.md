@@ -1,5 +1,37 @@
 # Changelog
 
+## 3.2.0 (2026-12-31)
+
+### ✨ Neu
+- **Darstellungen**: Das Upload-Feld gibt es als Kacheln (wie bisher), Liste, Kompakt und Rund (ein einzelnes Bild, z. B. Profilbild). Standard in den Einstellungen (Upload → Darstellung), je YForm-Feld über die Option „Darstellung“ oder per `data-filepond-layout`.
+- **Deutsche Statusmeldungen** in FilePond selbst („Upload läuft“, „rückgängig“, „Dateityp ungültig“ …); bisher waren nur der Ablagetext und der Dialog übersetzt. Kurze Sprachcodes wie `en` oder `de-CH` aus `<html lang>` werden zugeordnet, unbekannte Sprachen erhalten Englisch statt Deutsch.
+
+### 🔄 MediaPlace
+- Der Upload über MediaPlace meldet die hochgeladenen Dateien zurück. MediaPlace fragt danach wie beim eigenen Upload nach fehlenden ALT-Texten und Pflichtangaben (auch Datumsfelder).
+- Nach einem abgebrochenen Dialog, einem abgelehnten Dateityp oder einem Fehler blieb der Upload bis zum Neuladen der Seite hängen, und nach 30 Dateien nahm er keine weiteren an. Jeder Durchgang wird jetzt sauber abgeschlossen, Fehler erscheinen als Meldung.
+- Das versteckte Upload-Feld war ein Dateifeld; das Übernehmen der Dateinamen löste einen JavaScript-Fehler aus.
+- Widget und Skript werden nur noch eingebunden, wenn FilePond in MediaPlace als Upload-Anbieter gewählt ist.
+- Mit eigenen Metadaten in MediaPlace entfällt der FilePond-Dialog, MediaPlace fragt selbst nach.
+- Bringt MediaPlace eigene KI-Knöpfe mit, hängt FilePond im Overlay keine zweiten an.
+- Offene Vorschauen in MediaPlace werden nach dem Upload aktualisiert (`media:changed`).
+
+### 🔒 Sicherheit / Robustheit
+- **API-Token** nur noch per POST-Parameter `api_token` oder Header `X-FilePond-Token`, nicht mehr in der URL.
+- **Gäste** werden mit `rex_set_session('filepond_guest', true)` freigegeben; der API-Token muss dafür nicht mehr in die Session (geht weiterhin). Uploads aus dem Frontend sind je IP-Adresse begrenzt (Standard 60 pro Stunde, Einstellungen → System).
+- **Serverseitige Bildoptimierung**: Bilder über 100 Megapixel werden nicht verarbeitet, ImageMagick läuft mit Speicher-, Flächen- und Zeitgrenzen. Gleiches gilt für die Bildvorbereitung der KI-Alt-Texte.
+- **Dateinamen**: Punkte im Namen vor der Endung werden auch beim direkten Upload ersetzt (bisher nur beim Chunk-Upload).
+- **Chunk-Upload**: Gleichzeitige Teile desselben Uploads werden nacheinander geprüft und abgelegt.
+- **YForm-Auto-Cleanup** löscht nur Dateien aus der Upload-Kategorie des Feldes, keine anderswo ausgewählten Medien.
+- **`filepond2email`** hängt nur Dateien aus filepond-Feldern an und keine durch YCom geschützten Medien.
+- Der Metadaten-Dialog bringt seine Styles als Datei mit (`filepond_modal.css`) statt als eingefügtes `<style>`, passend zu strengen Content-Security-Policies.
+
+### 🔧 Sonstiges
+- FilePond 4.32.16 (vorher 4.32.12). FilePond 5 ist eine Neuentwicklung mit anderer API und anderen Plugins und folgt in einer eigenen Version.
+- Gemeinsames Rate-Limit (`RateLimit`) für KI-Anfragen und Gast-Uploads.
+
+### ⚠️ Für Integratoren
+- Externe Clients, die `api_token` in der URL schicken, auf POST oder den Header umstellen.
+
 ## 3.1.3 (2026-11-07)
 
 ### 🐛 Fehlerbehebungen
