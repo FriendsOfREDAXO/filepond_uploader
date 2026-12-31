@@ -635,11 +635,17 @@ file-pond.fp5-layout-grid::part(entry-list) {
 }
 
 file-pond.fp5-layout-grid::part(entry-list-item) {
-    flex: 0 0 calc((100% - 1em) / 3);
+    flex: 0 0 calc((100% - 1.5em) / 4);
     min-width: 0;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
+    file-pond.fp5-layout-grid::part(entry-list-item) {
+        flex-basis: calc((100% - 1em) / 3);
+    }
+}
+
+@media (max-width: 576px) {
     file-pond.fp5-layout-grid::part(entry-list-item) {
         flex-basis: calc((100% - 0.5em) / 2);
     }

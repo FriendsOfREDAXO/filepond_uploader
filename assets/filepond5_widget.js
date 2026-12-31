@@ -19,6 +19,7 @@ import {
     ImageBitmapTransform,
     createFilePondEntryList,
     appendEntryImageView,
+    appendEntryVideoView,
     withNodeTree,
 } from './filepond5/main.js';
 import { locale as localeDe } from './filepond5/locales/de-de.js';
@@ -247,9 +248,8 @@ const adaptTemplate = (template) => {
             if (!child || !child.if || !child.if.then || child.if.then.key !== 'file-store-complete-info') {
                 return;
             }
-            const test = child.if.test;
-            child.if.test = (data) => test(data) && !(data.entry && data.entry.state && data.entry.state.existing);
-            child.if.then.children = child.if.then.children.filter((sub) => !(sub && sub.key === 'file-store-complete-info-sub'));
+            // No "upload complete" text: it takes the room of the file name in narrow tiles
+            child.if.test = () => false;
         });
     });
 };
@@ -262,6 +262,7 @@ const define = () => {
     defined = true;
     const template = createFilePondEntryList();
     appendEntryImageView(template, { enableEdit: false, enableReset: false, objectFit: 'cover' });
+    appendEntryVideoView(template, { enableEdit: false, enableReset: false, objectFit: 'cover' });
     adaptTemplate(template);
     defineFilePond({
         locale: isGerman(document.documentElement.lang) ? localeDe : localeEn,
@@ -269,6 +270,69 @@ const define = () => {
         workersURL: BASE + 'filepond5/workers',
         // Dragging an entry out of the list must not remove it
         EntryListView: { template, dragSafetyMargin: Infinity },
+    });
+};
+
+/**
+ * Poster for files without image preview: document symbol with the file extension as PNG blob
+ * (FilePond decodes posters as bitmaps, SVG does not work there). One blob per extension.
+ */
+const ICON_COLORS = { pdf: '#d9534f', doc: '#2b6cb0', docx: '#2b6cb0', xls: '#2f855a', xlsx: '#2f855a', csv: '#2f855a', ppt: '#dd6b20', pptx: '#dd6b20', zip: '#718096', mp4: '#6b46c1', webm: '#6b46c1', mov: '#6b46c1', mp3: '#b83280', wav: '#b83280' };
+const iconCache = new Map();
+const fileIcon = (name) => {
+    const ext = (extensionOf(name).replace(/[^a-z0-9]/g, '') || 'file').slice(0, 5);
+    if (!iconCache.has(ext)) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400;
+        canvas.height = 300;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#eef1f4';
+        ctx.fillRect(0, 0, 400, 300);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#c5ccd3';
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.moveTo(160, 60); ctx.lineTo(220, 60); ctx.lineTo(260, 100); ctx.lineTo(260, 240); ctx.lineTo(160, 240); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e2e6ea';
+        ctx.beginPath();
+        ctx.moveTo(220, 60); ctx.lineTo(220, 100); ctx.lineTo(260, 100); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        const label = ext.toUpperCase();
+        ctx.font = '700 26px system-ui, sans-serif';
+        const width = Math.max(80, ctx.measureText(label).width + 32);
+        ctx.fillStyle = ICON_COLORS[ext] || '#4a5568';
+        ctx.beginPath();
+        ctx.roundRect(210 - width / 2 - 20, 150, width, 44, 6);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(label, 210 - 20, 173);
+        iconCache.set(ext, new Promise((resolve) => canvas.toBlob(resolve, 'image/png')));
+    }
+    return iconCache.get(ext);
+};
+
+/** Entries without image or video preview (documents, existing videos) get the file symbol as poster. */
+const iconPending = new Set();
+const addFileIcons = (element) => {
+    element.currentEntries.forEach((entry) => {
+        const view = entry.extensionState && entry.extensionState.EntryListView;
+        const type = String(entry.type || '');
+        const previewable = type.startsWith('image/') || (type.startsWith('video/') && entry.file instanceof Blob);
+        if (previewable || (view && view.poster) || !entry.name || iconPending.has(entry.id)) {
+            return;
+        }
+        iconPending.add(entry.id);
+        fileIcon(entry.name).then((blob) => {
+            iconPending.delete(entry.id);
+            if (blob && element.currentEntries.some((e) => e.id === entry.id)) {
+                // Own copy per entry: FilePond caches decoded posters per blob
+                element.updateEntry(entry.id, { extensionState: { EntryListView: { poster: new Blob([blob], { type: blob.type }) } } });
+            }
+        });
     });
 };
 
@@ -394,10 +458,12 @@ const initInput = (input) => {
     input.filepond = element;
     element.entries = existingEntries(input, mediaUrl);
     loadSizes(element, mediaUrl);
+    addFileIcons(element);
 
     // Keep the hidden input in sync (order follows drag sorting)
     const known = new Set(valuesOf(element));
     element.addEventListener('entrieschange', () => {
+        addFileIcons(element);
         const values = valuesOf(element);
         const next = maxFiles === 1 ? values.slice(-1).join(',') : values.join(',');
         if (input.value !== next) {
